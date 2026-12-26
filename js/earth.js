@@ -1,21 +1,25 @@
 // ---------------------------------------------------------------------------
 // SL Groups Marine Pvt. Ltd. 3D: the Earth (hero, global presence, routes, any port worldwide, India close-up).
 // ---------------------------------------------------------------------------
-import * as THREE from 'three';
-import { DEG, clamp, lerp, sstep, ease, easeOut, damp, wrap180, llv, slerpUnit, keyParam, toScreen, makeStars } from './scene-common.js';
-import { HQ, OFFICES, PORTS, PORT_LABELS, ROUTES, STRAITS, WORLD_PORTS, WORLD_LANES } from './data.js';
+(() => {
+'use strict';
+const SLG = window.SLG;
+const { DEG, clamp, lerp, sstep, ease, easeOut, damp, wrap180, llv, slerpUnit, keyParam, toScreen, makeStars } = SLG;
+const { HQ, OFFICES, PORTS, PORT_LABELS, ROUTES, STRAITS, WORLD_PORTS, WORLD_LANES } = SLG;
 
-// Earth images, stored with the site in assets/textures/. They were made for this site from public-domain
+// Earth pictures, stored with the site in js/earth-images/. They were made for this site from public-domain
 // data: NASA Blue Marble (land) and Black Marble (city lights), AWS Terrain Tiles (mountains and seabed),
 // Natural Earth (coastlines, lakes, clouds). They load in steps, so a picture is up quickly and then sharpens.
-const TEX = new URL('../textures/', import.meta.url).href;
+// Each one is stored as a small script: that way the globe also works when index.html is opened straight from a folder.
+const PICTURES = document.currentScript.src.replace(/[^/]*$/, 'earth-images/');
+SLG.pictures = {};
 const FILES = {
-  first: 'earth-2k.webp',                                                   // 2048 × 1024: first picture
-  phone: 'earth-4k.webp',                                                   // 4096 × 2048: phones
-  tiles: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `earth-8k-${n}.webp`),           // 8192 × 4096 in 4 × 2 tiles: computers
-  region: { full: 'region-4k.webp', small: 'region-2k.webp' },              // close-ups: the Gulf, India, Malacca
-  clouds: { full: 'clouds-4k.webp', small: 'clouds-2k.webp' },
-  lights: { full: 'lights-4k.webp', small: 'lights-2k.webp' }
+  first: 'earth-2k',                                                        // 2048 × 1024: first picture
+  phone: 'earth-4k',                                                        // 4096 × 2048: phones
+  tiles: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `earth-8k-${n}`),                // 8192 × 4096 in 4 × 2 tiles: computers
+  region: { full: 'region-4k', small: 'region-2k' },                        // close-ups: the Gulf, India, Malacca
+  clouds: { full: 'clouds-4k', small: 'clouds-2k' },
+  lights: { full: 'lights-4k', small: 'lights-2k' }
 };
 const TILE_ORDER = [2, 3, 6, 7, 1, 0, 5, 4];                                // the side facing the visitor first
 const REGION_BOX = [30, -15, 80, 60];                                       // west longitude, south latitude, width, height (degrees)
@@ -249,7 +253,7 @@ const COPY_VS = /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position 
 // lines, markers and ships are drawn over the map, with light added where wanted
 const OVER = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 
-export function buildEarth(ctx) {
+function buildEarth(ctx) {
   const { renderer, labels, mobile0, lowPower } = ctx;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.02, 400);
@@ -412,20 +416,29 @@ export function buildEarth(ctx) {
 
   // ---- images ----
   const maxAniso = lowPower ? 1 : Math.min(16, renderer.capabilities.getMaxAnisotropy());
-  // decoded away from the main thread where the browser can, so scrolling never stutters while images arrive
-  const loadImage = async name => {
+  const loadImage = name => new Promise((done, fail) => {
+    const file = document.createElement('script');
+    file.src = PICTURES + name + '.js';
+    file.onerror = () => fail(new Error('could not load ' + name));
+    file.onload = () => {
+      const url = SLG.pictures[name];
+      delete SLG.pictures[name];
+      file.remove();
+      decode(url).then(done, fail);
+    };
+    document.head.appendChild(file);
+  });
+  // decoded away from the main thread where the browser can, so scrolling never stutters while pictures arrive
+  async function decode(url) {
     if ('createImageBitmap' in window) {
-      try {
-        const r = await fetch(TEX + name);
-        if (r.ok) return await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-      } catch (e) { /* older browser, or a host that refuses fetch: load it as an ordinary picture below */ }
+      try { return await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }
+      catch (e) { /* older browser: use an ordinary picture below */ }
     }
     const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = TEX + name;
+    img.src = url;
     await img.decode();
     return img;
-  };
+  }
   const makeTex = (img, { srgb = true, single = false, mips = true } = {}) => {
     const t = new THREE.Texture(img);
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -631,3 +644,6 @@ export function buildEarth(ctx) {
 
   return { scene, camera, update, load, labels: allLabels, get ready() { return ready; } };
 }
+
+Object.assign(SLG, { buildEarth });
+})();

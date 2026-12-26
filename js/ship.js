@@ -4,10 +4,11 @@
 // the ship light up the tanks through the hull ("x-ray").
 // Units: 1 unit ≈ 15 m. Bow points to +x, waterline is y = 0, starboard is +z.
 // ---------------------------------------------------------------------------
-import * as THREE from 'three';
-import { Water } from 'three/addons/objects/Water.js';
-import { DEG, clamp, lerp, sstep, ease, damp, keyParam, mergeGeos, withAttr, toScreen, bake, glowPoints, NOISE } from './scene-common.js';
-import { SHIP_HOTSPOTS } from './data.js';
+(() => {
+'use strict';
+const SLG = window.SLG;
+const { DEG, clamp, lerp, sstep, ease, damp, keyParam, mergeGeos, withAttr, toScreen, bake, glowPoints, NOISE } = SLG;
+const { SHIP_HOTSPOTS } = SLG;
 
 // ---- hull shape ----
 const KEEL = -0.75;
@@ -232,7 +233,7 @@ void main(){
   gl_FragColor = vec4((mix(vCol, vec3(1.0), 0.18) * core + vCol * glow * 0.34 * (1.0 - core)) * a, max(core, glow * 0.4) * a);
 }`;
 
-export function buildShip(ctx) {
+function buildShip(ctx) {
   const { renderer, labels, mobile0, lowPower, integrated } = ctx;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.4, 9000);
@@ -276,7 +277,7 @@ export function buildShip(ctx) {
   const normalsRT = bake(renderer, 512, 512, WATER_NORMALS_FS, THREE.RepeatWrapping);
   normalsRT.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const reflSize = lowPower ? 256 : mobile0 ? 512 : integrated ? 768 : 1024;
-  const water = new Water(new THREE.PlaneGeometry(6000, 6000), {
+  const water = new THREE.Water(new THREE.PlaneGeometry(6000, 6000), {
     textureWidth: reflSize, textureHeight: reflSize,
     waterNormals: normalsRT.texture,
     sunDirection: sunDir.clone(), sunColor: 0xfff0d8, waterColor: 0x06395f, fog: false
@@ -850,3 +851,6 @@ float vnoise(vec3 p) {
   }
   return { scene, camera, update, prepare, labels: hotFlat.map(h => h.lb) };
 }
+
+Object.assign(SLG, { buildShip });
+})();

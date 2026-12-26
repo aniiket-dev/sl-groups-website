@@ -2,13 +2,16 @@
 // SL Groups Marine Pvt. Ltd.: places and labels used by the 3D scenes.
 // Edit the names, coordinates (latitude, longitude) or text here.
 // ---------------------------------------------------------------------------
+(() => {
+'use strict';
+const SLG = window.SLG;
 
 // Head office (Pune). Arcs to the other offices and to the ports start here.
-export const HQ = { name: 'HQ · Pune', sub: 'Ops desk', lat: 18.50, lon: 73.71 };
+const HQ = { name: 'HQ · Pune', sub: 'Ops desk', lat: 18.50, lon: 73.71 };
 
 // Offices and presence. The order matches the globe tour on the page:
 // 0 = India (overview), 1 = Qatar, 2 = Singapore, 3 = Canada.
-export const OFFICES = [
+const OFFICES = [
   { name: 'India', sub: 'Head office · Pune', lat: 18.50, lon: 73.71 },
   { name: 'Qatar', sub: 'Office · Doha', lat: 25.29, lon: 51.53 },
   { name: 'Singapore', sub: 'Presence', lat: 1.29, lon: 103.85 },
@@ -16,7 +19,7 @@ export const OFFICES = [
 ];
 
 // Indian ports served (markers on the globe).
-export const PORTS = [
+const PORTS = [
   { n: 'Kandla', lat: 23.03, lon: 70.22 }, { n: 'Mundra', lat: 22.74, lon: 69.70 },
   { n: 'Mumbai', lat: 18.94, lon: 72.84 }, { n: 'JNPT', lat: 18.95, lon: 72.95 },
   { n: 'Mormugao', lat: 15.41, lon: 73.80 }, { n: 'New Mangalore', lat: 12.93, lon: 74.81 },
@@ -27,7 +30,7 @@ export const PORTS = [
 ];
 
 // Grouped port labels (side: 'l' = label on the left of the dot).
-export const PORT_LABELS = [
+const PORT_LABELS = [
   { t: 'Kandla · Mundra', s: 'Gujarat', lat: 22.9, lon: 69.95, side: 'l' },
   { t: 'Mumbai · JNPT', s: 'Maharashtra', lat: 18.95, lon: 72.9, side: 'l' },
   { t: 'Mormugao', s: 'Goa', lat: 15.41, lon: 73.8, side: 'l' },
@@ -41,7 +44,7 @@ export const PORT_LABELS = [
 ];
 
 // Shipping lanes as [lat, lon] waypoints, all ending at an Indian port.
-export const ROUTES = [
+const ROUTES = [
   [[51.95, 4.05], [51.1, 1.9], [50.2, -1.0], [49.3, -5.5], [47.0, -7.0], [43.6, -9.8], [38.7, -9.9], [36.9, -9.2], [35.95, -5.7], [36.6, -1.5], [37.4, 4.0], [37.3, 11.0], [36.0, 15.0], [34.0, 22.0], [32.0, 29.0], [31.4, 32.3], [30.0, 32.57], [29.2, 32.75], [28.4, 33.3], [27.6, 34.0], [22.0, 37.7], [16.0, 41.0], [12.65, 43.4], [12.3, 45.5], [12.9, 50.5], [15.0, 58.0], [18.0, 66.0], [18.95, 72.8]],
   [[26.65, 50.3], [26.2, 52.8], [26.0, 55.1], [26.5, 56.5], [25.0, 57.9], [23.5, 62.0], [22.6, 67.5], [22.75, 69.6]],
   [[1.2, 103.9], [2.6, 101.2], [4.6, 98.7], [6.0, 95.5], [8.0, 90.0], [11.5, 84.0], [13.1, 80.45]],
@@ -54,7 +57,7 @@ export const ROUTES = [
 ];
 
 // Sea-lane labels shown in the "Every route" chapter.
-export const STRAITS = [
+const STRAITS = [
   { t: 'Suez', s: 'From Europe', lat: 30.2, lon: 32.5 },
   { t: 'The Gulf', s: 'Hormuz', lat: 26.6, lon: 54.2 },
   { t: 'Cape of Good Hope', s: 'From the Atlantic', lat: -34.4, lon: 18.6 },
@@ -63,7 +66,7 @@ export const STRAITS = [
 
 // On-board hotspots for each chapter of the vessel story (ship coordinates:
 // x = bow (+) to stern (-), y = up, z = starboard (+) / port (-)).
-export const SHIP_HOTSPOTS = [
+const SHIP_HOTSPOTS = [
   [{ p: [-4.62, 2.6, 0], t: 'Bridge', s: 'Vessel · IMO · port · ETA' }],
   [{ p: [1.4, -0.64, 0.2], t: 'Ballast tanks', s: 'D-2 sampling' }, { p: [-3.62, 0.08, 0.48], t: 'BWTS', s: 'Testing & sensor calibration' }],
   [{ p: [-3.22, 0.1, 0.72], t: 'Fuel oil tanks', s: 'Fuel testing' }, { p: [2.6, 0.3, 1.0], t: 'Hull & deck', s: 'Survey · photo report' }, { p: [-1.6, 0.06, 1.0], t: 'Overboard discharge', s: 'VGP sampling' }],
@@ -77,7 +80,7 @@ export const SHIP_HOTSPOTS = [
 
 // Major ports worldwide by region (markers on the globe and the world map).
 // SL Groups Marine Pvt. Ltd. works at any port; this list only shows where vessels most often call.
-export const WORLD_PORTS = [
+const WORLD_PORTS = [
   {"n": "Kandla", "c": "India", "lat": 23.03, "lon": 70.22, "r": "india", "hub": false},
   {"n": "Mundra", "c": "India", "lat": 22.74, "lon": 69.7, "r": "india", "hub": false},
   {"n": "Mumbai", "c": "India", "lat": 18.94, "lon": 72.84, "r": "india", "hub": false},
@@ -158,7 +161,7 @@ export const WORLD_PORTS = [
 ];
 
 // Main ocean lanes between the big hubs, drawn in the "Any port, worldwide" chapter. [lat, lon] waypoints.
-export const WORLD_LANES = [
+const WORLD_LANES = [
   [[51.95, 4.05], [51.3, 2.2], [50.6, 0.5], [49.6, -3.5], [49.0, -7.0], [47.0, -20.0], [44.0, -40.0], [41.5, -58.0], [40.4, -70.0], [40.45, -73.9]],
   [[31.0, 122.6], [30.5, 131.5], [33.0, 140.0], [38.0, 155.0], [43.0, 170.0], [45.0, 185.0], [44.0, 200.0], [40.0, 220.0], [35.0, 235.0], [33.7, 241.7]],
   [[33.7, -118.3], [30.0, -117.0], [22.0, -110.0], [15.0, -98.0], [9.5, -86.5], [7.0, -79.8], [8.9, -79.5], [9.4, -79.9], [12.0, -79.0], [16.5, -77.0], [19.9, -73.9], [23.5, -74.0], [28.0, -76.5], [33.0, -76.0], [37.0, -74.5], [40.45, -73.9]],
@@ -166,3 +169,6 @@ export const WORLD_LANES = [
   [[-24.0, -46.3], [-22.0, -40.0], [-13.0, -36.0], [-6.0, -33.0], [3.0, -29.0], [12.0, -27.0], [25.0, -22.0], [36.0, -14.0], [43.5, -10.5], [48.3, -6.0], [49.4, -3.0], [50.6, 0.5], [51.3, 2.2], [51.95, 4.05]],
   [[35.9, -5.6], [35.5, -8.0], [31.2, -11.2], [28.3, -13.3], [26.0, -15.4], [21.0, -18.5], [14.5, -18.5], [8.0, -15.0], [4.0, -8.0], [4.5, -2.0], [5.6, 1.0], [6.4, 3.4]]
 ];
+
+Object.assign(SLG, { HQ, OFFICES, PORTS, PORT_LABELS, ROUTES, STRAITS, SHIP_HOTSPOTS, WORLD_PORTS, WORLD_LANES });
+})();

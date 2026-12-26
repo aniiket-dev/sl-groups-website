@@ -1,23 +1,25 @@
 // ---------------------------------------------------------------------------
 // SL Groups Marine Pvt. Ltd. 3D: shared helpers for the Earth and vessel scenes.
 // ---------------------------------------------------------------------------
-import * as THREE from 'three';
+(() => {
+'use strict';
+const SLG = window.SLG;
 
-export const DEG = Math.PI / 180;
-export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
-export const lerp = (a, b, t) => a + (b - a) * t;
-export const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-export const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-export const easeOut = t => 1 - Math.pow(1 - t, 3);
-export const damp = (lambda, dt) => 1 - Math.exp(-lambda * dt);
-export const wrap180 = a => ((((a + 180) % 360) + 360) % 360) - 180;
+const DEG = Math.PI / 180;
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const damp = (lambda, dt) => 1 - Math.exp(-lambda * dt);
+const wrap180 = a => ((((a + 180) % 360) + 360) % 360) - 180;
 
 // latitude/longitude → point on the sphere (matches THREE.SphereGeometry's texture mapping)
-export function llv(lat, lon, r = 1, out = new THREE.Vector3()) {
+function llv(lat, lon, r = 1, out = new THREE.Vector3()) {
   const phi = (lon + 180) * DEG, th = (90 - lat) * DEG;
   return out.set(-r * Math.cos(phi) * Math.sin(th), r * Math.cos(th), r * Math.sin(phi) * Math.sin(th));
 }
-export function slerpUnit(a, b, t) {
+function slerpUnit(a, b, t) {
   const ang = a.angleTo(b);
   if (ang < 1e-6) return a.clone();
   const s = Math.sin(ang);
@@ -26,7 +28,7 @@ export function slerpUnit(a, b, t) {
 
 // Scroll position inside a story (0..N, one unit per step) → keyframe index,
 // holding still while each card is being read.
-export function keyParam(P, n, hold = 0.14) {
+function keyParam(P, n, hold = 0.14) {
   const x = P - 0.5;
   if (x <= 0) return 0;
   if (x >= n - 1) return n - 1;
@@ -36,7 +38,7 @@ export function keyParam(P, n, hold = 0.14) {
 }
 
 // merge geometries that share the same attributes into one (one draw call)
-export function mergeGeos(list) {
+function mergeGeos(list) {
   const names = Object.keys(list[0].attributes);
   let vCount = 0, iCount = 0;
   for (const g of list) { vCount += g.attributes.position.count; iCount += g.index ? g.index.count : g.attributes.position.count; }
@@ -58,13 +60,13 @@ export function mergeGeos(list) {
   out.setIndex(new THREE.BufferAttribute(idx, 1));
   return out;
 }
-export function withAttr(g, name, value) {
+function withAttr(g, name, value) {
   g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(value), 1));
   return g;
 }
 
 // HTML labels that follow points in 3D
-export class Labels {
+class Labels {
   constructor(host) { this.host = host; this.items = []; }
   add(title, sub, cls) {
     const el = document.createElement('div');
@@ -95,15 +97,15 @@ export class Labels {
   hideAll(list = this.items) { for (const it of list) this.show(it, 0); }
 }
 const _p = new THREE.Vector3();
-export function toScreen(v, camera, w, h) {
+function toScreen(v, camera, w, h) {
   _p.copy(v).project(camera);
   if (_p.z > 1 || _p.z < -1) return null;
   return [(_p.x * 0.5 + 0.5) * w, (0.5 - _p.y * 0.5) * h];
 }
 
 // Render a full-screen shader once into a texture (used for clouds and water ripples).
-export const BAKE_VS = /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-export function bake(renderer, w, h, fragmentShader, wrapT = THREE.ClampToEdgeWrapping) {
+const BAKE_VS = /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+function bake(renderer, w, h, fragmentShader, wrapT = THREE.ClampToEdgeWrapping) {
   const rt = new THREE.WebGLRenderTarget(w, h, {
     depthBuffer: false, stencilBuffer: false, generateMipmaps: true,
     minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter,
@@ -121,7 +123,7 @@ export function bake(renderer, w, h, fragmentShader, wrapT = THREE.ClampToEdgeWr
   return rt;
 }
 
-export const NOISE = /* glsl */`
+const NOISE = /* glsl */`
 vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
 vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
 vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
@@ -168,7 +170,7 @@ void main(){
   if (a < 0.004) discard;
   gl_FragColor = vec4(vColor * a, 1.0);
 }`;
-export function glowPoints(points) { // points: [{ p:[x,y,z], c:[r,g,b], s:size, seed }]
+function glowPoints(points) { // points: [{ p:[x,y,z], c:[r,g,b], s:size, seed }]
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(points.flatMap(q => q.p)), 3));
   g.setAttribute('aColor', new THREE.BufferAttribute(new Float32Array(points.flatMap(q => q.c)), 3));
@@ -180,7 +182,7 @@ export function glowPoints(points) { // points: [{ p:[x,y,z], c:[r,g,b], s:size,
   pts.frustumCulled = false;
   return { points: pts, u };
 }
-export function makeStars(count, radius, upperOnly = false) {
+function makeStars(count, radius, upperOnly = false) {
   let s = 12345;
   const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
   const list = [];
@@ -203,3 +205,6 @@ export function makeStars(count, radius, upperOnly = false) {
   st.points.renderOrder = -5;
   return st;
 }
+
+Object.assign(SLG, { DEG, clamp, lerp, sstep, ease, easeOut, damp, wrap180, llv, slerpUnit, keyParam, mergeGeos, withAttr, Labels, toScreen, BAKE_VS, bake, NOISE, glowPoints, makeStars });
+})();

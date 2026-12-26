@@ -12,34 +12,24 @@
 <meta property="og:title" content="SL Groups Marine Pvt. Ltd. · Driving compliance, ensuring safety, and protecting oceans">
 <meta property="og:description" content="MARPOL waste, IHM, ballast water, oil and water testing, engine and boiler maintenance, surveys and oil spill response, at any port worldwide. One team, one quotation, one report.">
 <meta property="og:url" content="https://slgroupsmarine.com/">
-<meta property="og:image" content="https://slgroupsmarine.com/assets/img/og-image.jpg">
+<meta property="og:image" content="https://slgroupsmarine.com/images/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="SL Groups Marine Pvt. Ltd.: the Earth from space with the tagline Driving compliance, ensuring safety, and protecting oceans">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://slgroupsmarine.com/assets/img/og-image.jpg">
-<link rel="icon" type="image/png" href="assets/img/favicon.png">
-<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<meta name="twitter:image" content="https://slgroupsmarine.com/images/og-image.jpg">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/icon-192.png">
 <link rel="manifest" href="site.webmanifest">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<!-- The import map must come before anything that loads a module, or Firefox rejects the preload below. -->
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  }
-}
-</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
 <!-- Fonts load in the background, so a slow font server never holds up the page or the 3D. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Montserrat:wght@500..800&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Montserrat:wght@500..800&amp;display=swap"></noscript>
-<link rel="stylesheet" href="assets/css/styles.css">
-<link rel="preload" as="fetch" href="assets/textures/earth-2k.webp" type="image/webp" crossorigin="anonymous">
+<link rel="stylesheet" href="css/style.css">
+<link rel="preload" as="script" href="js/lib/three.min.js">
+<link rel="preload" as="script" href="js/earth-images/earth-2k.js">
 
 <script type="application/ld+json">
 {
@@ -48,7 +38,7 @@
   "name": "SL Groups Marine Pvt. Ltd.",
   "legalName": "SL Groups Marine Private Limited",
   "url": "https://slgroupsmarine.com/",
-  "logo": "https://slgroupsmarine.com/assets/img/logo.webp",
+  "logo": "https://slgroupsmarine.com/images/logo.webp",
   "description": "Marine environmental and technical services for vessels at any port worldwide: MARPOL waste reception, IHM, ballast water, fuel and lube oil testing, engine and boiler maintenance, instrument loop testing, marine surveys and oil spill response.",
   "email": "contact@slgroupsmarine.com",
   "telephone": "+91 91755 80802",
@@ -65,8 +55,6 @@
 </script>
 </head>
 <body>
-<p class="file-note" hidden>Opened as a file, so the 3D view is off: browsers block it on pages opened this way. Run <b>preview-server.py</b> and open <b>http://localhost:8765</b>, or publish the site, to see it.</p>
-<script>if (location.protocol === 'file:') { document.querySelector('.file-note').hidden = false; document.documentElement.classList.add('no-webgl'); }</script>
 <a class="skip" href="#quote">Skip to content</a>
 
 <div class="scene-fallback" aria-hidden="true"></div>
@@ -77,7 +65,7 @@
 
 <header class="top">
   <a class="brand" href="#top" aria-label="SL Groups Marine Pvt. Ltd., back to top">
-    <span class="badge"><img src="assets/img/logo.webp" alt="" width="31" height="37"></span>
+    <span class="badge"><img src="images/logo.webp" alt="" width="31" height="37"></span>
     <span class="wm"><b>SL GROUPS <span>MARINE PVT. LTD.</span></b><small>Marine · Environment</small></span>
   </a>
   <nav class="nav" aria-label="Main">
@@ -687,7 +675,7 @@
 </section>
 
 <!-- ===================== ISO CERTIFICATIONS ===================== -->
-<!-- Each certificate is one <article> block, and its two pictures are in assets/certificates/ (a full page, and a
+<!-- Each certificate is one <article> block, and its two pictures are in images/certificates/ (a full page, and a
      "-small" one for the card). To add one: add its pictures, copy a block and change the text. To remove one, delete
      its block. After a renewal, replace the pictures and update the number and "Valid until". -->
 <section class="sec iso" id="iso" aria-labelledby="iso-t">
@@ -700,7 +688,7 @@
     </div>
     <div class="certs main" data-stagger>
       <article class="cert c-q">
-        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="assets/certificates/iso-9001-2015-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
+        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="images/certificates/iso-9001-2015-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
         <h3>ISO 9001:2015<span>Quality management</span></h3>
         <p>How each job is planned, checked and recorded, from the first request to the final report.</p>
         <dl>
@@ -708,10 +696,10 @@
           <div><dt>Issued by</dt><dd>Ranalysis Certification Pvt. Ltd.</dd></div>
           <div><dt>Valid until</dt><dd>25 Dec 2029</dd></div>
         </dl>
-        <a class="view" href="assets/certificates/iso-9001-2015.webp" data-check="https://ranalysiscert.com/verify/" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 9001:2015, Quality management</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="view" href="images/certificates/iso-9001-2015.webp" data-check="https://ranalysiscert.com/verify/" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 9001:2015, Quality management</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </article>
       <article class="cert c-e">
-        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="assets/certificates/iso-14001-2015-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
+        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="images/certificates/iso-14001-2015-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
         <h3>ISO 14001:2015<span>Environmental management</span></h3>
         <p>How waste, residues and discharges from the work are controlled and kept out of the sea.</p>
         <dl>
@@ -719,10 +707,10 @@
           <div><dt>Issued by</dt><dd>Ranalysis Certification Pvt. Ltd.</dd></div>
           <div><dt>Valid until</dt><dd>25 Dec 2029</dd></div>
         </dl>
-        <a class="view" href="assets/certificates/iso-14001-2015.webp" data-check="https://ranalysiscert.com/verify/" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 14001:2015, Environmental management</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="view" href="images/certificates/iso-14001-2015.webp" data-check="https://ranalysiscert.com/verify/" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 14001:2015, Environmental management</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </article>
       <article class="cert c-s">
-        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="assets/certificates/iso-45001-2018-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
+        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="images/certificates/iso-45001-2018-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
         <h3>ISO 45001:2018<span>Occupational health and safety</span></h3>
         <p>How risks are assessed and people kept safe in tanks, at height and alongside the vessel.</p>
         <dl>
@@ -730,49 +718,49 @@
           <div><dt>Issued by</dt><dd>Ranalysis Certification Pvt. Ltd.</dd></div>
           <div><dt>Valid until</dt><dd>25 Dec 2029</dd></div>
         </dl>
-        <a class="view" href="assets/certificates/iso-45001-2018.webp" data-check="https://ranalysiscert.com/verify/" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 45001:2018, Occupational health and safety</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="view" href="images/certificates/iso-45001-2018.webp" data-check="https://ranalysiscert.com/verify/" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 45001:2018, Occupational health and safety</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </article>
     </div>
     <div class="certs more" data-stagger>
       <article class="cert ">
-        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="assets/certificates/iso-iec-17025-2017-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
+        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="images/certificates/iso-iec-17025-2017-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
         <h3>ISO/IEC 17025:2017<span>Testing and calibration laboratories</span></h3>
         <dl>
           <div><dt>Certificate no.</dt><dd>UK-ARCT-26-146124211</dd></div>
           <div><dt>Issued by</dt><dd>UKAF CERT Limited</dd></div>
           <div><dt>Valid until</dt><dd>25 Dec 2029</dd></div>
         </dl>
-        <a class="view" href="assets/certificates/iso-iec-17025-2017.webp" data-check="https://ukafcert.org.uk/verify_certificate" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO/IEC 17025:2017, Testing and calibration laboratories</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="view" href="images/certificates/iso-iec-17025-2017.webp" data-check="https://ukafcert.org.uk/verify_certificate" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO/IEC 17025:2017, Testing and calibration laboratories</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </article>
       <article class="cert ">
-        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="assets/certificates/iso-22301-2019-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
+        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="images/certificates/iso-22301-2019-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
         <h3>ISO 22301:2019<span>Business continuity</span></h3>
         <dl>
           <div><dt>Certificate no.</dt><dd>UK-ARCT-26-146124212</dd></div>
           <div><dt>Issued by</dt><dd>UKAF CERT Limited</dd></div>
           <div><dt>Valid until</dt><dd>25 Dec 2029</dd></div>
         </dl>
-        <a class="view" href="assets/certificates/iso-22301-2019.webp" data-check="https://ukafcert.org.uk/verify_certificate" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 22301:2019, Business continuity</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="view" href="images/certificates/iso-22301-2019.webp" data-check="https://ukafcert.org.uk/verify_certificate" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 22301:2019, Business continuity</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </article>
       <article class="cert ">
-        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="assets/certificates/iso-31000-2018-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
+        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="images/certificates/iso-31000-2018-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
         <h3>ISO 31000:2018<span>Risk management</span></h3>
         <dl>
           <div><dt>Certificate no.</dt><dd>UK-ARCT-26-146124213</dd></div>
           <div><dt>Issued by</dt><dd>UKAF CERT Limited</dd></div>
           <div><dt>Valid until</dt><dd>25 Dec 2029</dd></div>
         </dl>
-        <a class="view" href="assets/certificates/iso-31000-2018.webp" data-check="https://ukafcert.org.uk/verify_certificate" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 31000:2018, Risk management</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="view" href="images/certificates/iso-31000-2018.webp" data-check="https://ukafcert.org.uk/verify_certificate" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 31000:2018, Risk management</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </article>
       <article class="cert ">
-        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="assets/certificates/iso-10004-2018-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
+        <div class="stage"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#rosette"/></svg><span class="sheet"><img src="images/certificates/iso-10004-2018-small.webp" alt="" width="560" height="792" loading="lazy" decoding="async"></span></div>
         <h3>ISO 10004:2018<span>Customer satisfaction</span></h3>
         <dl>
           <div><dt>Certificate no.</dt><dd>UK-ARCT-26-146124210</dd></div>
           <div><dt>Issued by</dt><dd>UKAF CERT Limited</dd></div>
           <div><dt>Valid until</dt><dd>25 Dec 2029</dd></div>
         </dl>
-        <a class="view" href="assets/certificates/iso-10004-2018.webp" data-check="https://ukafcert.org.uk/verify_certificate" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 10004:2018, Customer satisfaction</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="view" href="images/certificates/iso-10004-2018.webp" data-check="https://ukafcert.org.uk/verify_certificate" data-issued="26 Dec 2026">View certificate<span class="vh"> ISO 10004:2018, Customer satisfaction</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </article>
     </div>
     <div class="cscope" data-reveal>
@@ -859,7 +847,7 @@
   <div class="wrap">
     <div class="fgrid">
       <div class="fbrand">
-        <span class="logo"><img src="assets/img/logo.webp" alt="SL Groups Marine Pvt. Ltd." width="248" height="300" loading="lazy"></span>
+        <span class="logo"><img src="images/logo.webp" alt="SL Groups Marine Pvt. Ltd." width="248" height="300" loading="lazy"></span>
         <p class="fname">SL Groups Marine Pvt.&nbsp;Ltd.</p>
         <p class="ftag">Driving compliance, ensuring safety, and protecting oceans.</p>
         <p>Marine environmental and technical services for vessels at any port worldwide. One team, one quotation, one report.</p>
@@ -874,6 +862,6 @@
 
 <a class="wa-float" href="https://wa.me/919175580802" target="_blank" rel="noopener" aria-label="WhatsApp the ops desk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.3-4A8 8 0 1 1 20 11.5z"/><path d="M9 10h6M9 13.5h4"/></svg><span>WhatsApp</span></a>
 
-<script type="module" src="assets/js/main.js"></script>
+<script src="js/main.js" defer></script>
 </body>
 </html>

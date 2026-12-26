@@ -2,6 +2,8 @@
 // SL Groups Marine Pvt. Ltd. website: page behaviour
 // smooth scrolling · scroll-driven 3D story · reveal animations · forms
 // ---------------------------------------------------------------------------
+(() => {
+'use strict';
 
 // Contact details used by the quote form. Change them here.
 const CONTACT = {
@@ -16,7 +18,17 @@ const CONTACT = {
 // Until a key is set, the form prepares the request and the visitor sends it by WhatsApp or email.
 const WEB3FORMS_KEY = '';
 
-const LENIS_URL = 'https://cdn.jsdelivr.net/npm/lenis@1.3.17/dist/lenis.mjs';
+// the other script files are added once the page is on screen, so the text never waits for the 3D
+const FOLDER = document.currentScript.src.replace(/[^/]*$/, '');
+const SLG = window.SLG = {};
+const loadScript = file => new Promise((done, fail) => {
+  const s = document.createElement('script');
+  s.src = FOLDER + file;
+  s.async = false;                                 // run them in the order they are listed
+  s.onload = done;
+  s.onerror = () => fail(new Error('could not load ' + file));
+  document.head.appendChild(s);
+});
 
 const root = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s);
@@ -124,8 +136,8 @@ function targetFor(el) {
 async function initLenis() {
   if (reduceMotion || !finePointer) return;      // phones and tablets keep their own (already smooth) scrolling
   try {
-    const { default: Lenis } = await import(LENIS_URL);
-    lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, syncTouch: false });
+    await loadScript('lib/lenis.min.js');
+    lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, syncTouch: false });
     measure();
   } catch (e) { /* native scrolling is fine */ }
 }
@@ -466,8 +478,8 @@ initForms();
 async function init3D() {
   if (!canvas) return;
   try {
-    const mod = await import('./scene.js');
-    scene = await mod.createScene({ canvas, labelsHost, onReady: () => root.classList.add('scene-ready') });
+    await Promise.all(['lib/three.min.js', 'places.js', 'shared.js', 'earth.js', 'ship.js', 'scene.js'].map(loadScript));
+    scene = await SLG.createScene({ canvas, labelsHost, onReady: () => root.classList.add('scene-ready') });
     scene.resize(canvas.clientWidth, canvas.clientHeight, mobile);
   } catch (err) {
     console.warn('3D view unavailable, showing the page without it.', err);
@@ -544,3 +556,4 @@ measure();
 requestAnimationFrame(loop);
 initLenis();
 init3D();
+})();

@@ -1,16 +1,18 @@
 // ---------------------------------------------------------------------------
 // SL Groups Marine Pvt. Ltd. 3D: renderer and per-frame controller. main.js works out which
 // story is on screen from the scroll position and calls frame() every frame.
-//   scene-earth.js  the Earth (presence, routes, any port, India)
-//   scene-ship.js   the vessel at sea and alongside
-//   scene-common.js shared helpers
+//   earth.js   the Earth (presence, routes, any port, India)
+//   ship.js    the vessel at sea and alongside
+//   shared.js  helpers for both, places.js  ports, offices and sea lanes
 // ---------------------------------------------------------------------------
-import * as THREE from 'three';
-import { Labels } from './scene-common.js';
-import { buildEarth } from './scene-earth.js';
-import { buildShip } from './scene-ship.js';
+(() => {
+'use strict';
+const SLG = window.SLG;
+const { Labels } = SLG;
+const { buildEarth } = SLG;
+const { buildShip } = SLG;
 
-export async function createScene({ canvas, labelsHost, onReady }) {
+async function createScene({ canvas, labelsHost, onReady }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false });
   renderer.setClearColor(0x02050b, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -109,3 +111,6 @@ export async function createScene({ canvas, labelsHost, onReady }) {
 
   return { resize, frame, renderer, get quality() { return Q[cur].q; }, gpu };
 }
+
+Object.assign(SLG, { createScene });
+})();
