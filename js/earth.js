@@ -428,11 +428,20 @@ function buildEarth(ctx) {
     };
     document.head.appendChild(file);
   });
-  // decoded away from the main thread where the browser can, so scrolling never stutters while pictures arrive
+  // the browser turns it into a picture in the background, so scrolling never stutters while pictures arrive
   async function decode(url) {
     if ('createImageBitmap' in window) {
-      try { return await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }
-      catch (e) { /* older browser: use an ordinary picture below */ }
+      try {
+        const text = url.slice(url.indexOf(',') + 1);
+        let bytes;
+        if (Uint8Array.fromBase64) bytes = Uint8Array.fromBase64(text);
+        else {
+          const raw = atob(text);
+          bytes = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+        }
+        return await createImageBitmap(new Blob([bytes], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+      } catch (e) { /* older browser: use an ordinary picture below */ }
     }
     const img = new Image();
     img.src = url;
