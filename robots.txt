@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://slgroupsmarine.com/sitemap.xml
+Sitemap: https://aniiket-dev.github.io/sl-groups-website/sitemap.xml

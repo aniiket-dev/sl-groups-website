@@ -2,7 +2,7 @@
   "name": "SL Groups Marine Pvt. Ltd.",
   "short_name": "SL Groups Marine",
   "description": "Driving compliance, ensuring safety, and protecting oceans.",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#030812",
   "theme_color": "#030812",
