@@ -56,26 +56,31 @@ async function createScene({ canvas, labelsHost, onReady }) {
   };
 
   // The vessel is built in small steps while the visitor is in the sections before it, where no 3D is on screen.
-  let ship = null, shipAsked = false;
+  let ship = null, shipAsked = false, shipSoon = false;
   async function prepareShip() {
     if (shipAsked) return;
     shipAsked = true;
-    const rest = () => (lastActive === 'ship' ? pause() : calm());          // somebody jumped straight there: no waiting
+    const rest = () => calm(5000, () => shipSoon);                          // no waiting once the ship is about to be on screen
     await rest();
     const s = await buildShip(ctx);
     await rest();
     s.prepare();
     await warm(s.scene, s.camera);
     await rest();
-    // draw it once off-screen, so its shadows and sea reflection are ready before anyone scrolls there
-    const rt = new THREE.WebGLRenderTarget(64, 64), prev = renderer.getRenderTarget();
-    s.update(0.016, 0, 0, { x: 0, y: 0 }, W, H, mobile, false);
-    renderer.setRenderTarget(rt);
-    renderer.render(s.scene, s.camera);
-    renderer.setRenderTarget(prev);
-    rt.dispose();
+    // Draw it twice where nobody sees it (sailing, and with the tanks lit), so that shadows, sea reflection and shaders
+    // are ready before anyone scrolls there. Between the stories the canvas itself is hidden and can be used for this.
+    for (const at of [1.5, 0]) {
+      const hidden = !lastActive, rt = hidden ? null : new THREE.WebGLRenderTarget(64, 64), prev = renderer.getRenderTarget();
+      s.update(10, 0, at, { x: 0, y: 0 }, W, H, mobile, false);
+      if (hidden) { cur = 'ship'; applySize(false); }
+      renderer.setRenderTarget(rt);
+      renderer.render(s.scene, s.camera);
+      renderer.setRenderTarget(prev);
+      if (rt) rt.dispose();
+      await pause();
+    }
     labels.hideAll(s.labels);
-    await chipDone();
+    await chipDone(shipSoon ? 400 : 3000);
     ship = s;
     canvas.style.opacity = '';
   }
@@ -119,7 +124,8 @@ async function createScene({ canvas, labelsHost, onReady }) {
       return;
     }
     if (!sharpening && now - shown > 4000) { sharpening = true; earth.sharpen(kind); }
-    if (active === 'ship' || !active && st.nearShip) prepareShip();
+    shipSoon = active === 'ship' || st.shipSoon;
+    if (shipSoon || !active && st.nearShip) prepareShip();
     if (active !== lastActive) {
       if (active !== 'earth') labels.hideAll(earth.labels);
       if (active !== 'ship' && ship) labels.hideAll(ship.labels);

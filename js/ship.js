@@ -183,6 +183,31 @@ void main(){
   if (a < 0.01) discard;
   gl_FragColor = vec4(0.82, 0.86, 0.9, a);
 }`;
+// the part of the hull below the surface, as if the sea were clear: red paint that fades into the blue with depth
+const UNDER_VS = /* glsl */`
+varying vec3 vN; varying vec3 vW;
+void main(){
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vW = w.xyz;
+  vN = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const UNDER_FS = /* glsl */`
+uniform float uAmt; uniform mat4 projectionMatrix;
+varying vec3 vN; varying vec3 vW;
+void main(){
+  float deep = -vW.y, a = smoothstep(0.0, 0.03, deep) * uAmt;
+  if (a < 0.004) discard;
+  // depth of the sea surface at this spot, so the hull shows through the water but not through the launch, the quay or the ship
+  vec3 top = cameraPosition + (vW - cameraPosition) * ((cameraPosition.y - 0.01) / (cameraPosition.y + deep));
+  vec4 clip = projectionMatrix * viewMatrix * vec4(top, 1.0);
+  gl_FragDepth = clip.z / clip.w * 0.5 + 0.5;
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
+  vec3 c = vec3(0.60, 0.15, 0.13) * (0.62 + 0.38 * clamp(dot(N, vec3(0.46, 0.47, 0.75)), 0.0, 1.0));
+  c = mix(c, vec3(0.05, 0.24, 0.40), clamp(deep * 0.85, 0.0, 0.62));
+  c += vec3(0.30, 0.62, 0.78) * pow(1.0 - abs(dot(N, V)), 2.4) * 0.42;
+  gl_FragColor = vec4(c, a);
+}`;
 // glowing compartments, drawn through the hull
 const COMP_VS = /* glsl */`
 attribute float aId;
@@ -293,7 +318,7 @@ async function buildShip(ctx) {
   // ---- materials ----
   const std = (color, roughness, metalness, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
   const M = {
-    deck: std(0x648f70, 0.85, 0.05),
+    deck: std(0x648f70, 0.85, 0.05, { side: THREE.DoubleSide, shadowSide: THREE.BackSide }),
     white: std(0xe6ebee, 0.5, 0.1),
     grey: std(0xa3adb5, 0.45, 0.5),
     steel: std(0x6f7a84, 0.5, 0.6),
@@ -344,7 +369,8 @@ float vnoise(vec3 p) {
   // hull paint, chosen to stand out from the blue sea: white topsides with a blue stripe under the deck edge,
   // red antifouling that shows above the waterline, draft marks
   const hullU = { uScan: { value: 0 }, uScanX: { value: 0 }, uSweep: { value: 0 }, uSweepX: { value: -9 } };
-  const hullMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.2 });
+  const BOTH = { side: THREE.DoubleSide, shadowSide: THREE.BackSide };        // seen from both sides, so there are no gaps from any angle or in the reflection
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.2, ...BOTH });
   hullMat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, hullU);
     sh.vertexShader = sh.vertexShader
@@ -421,6 +447,8 @@ float vnoise(vec3 p) {
   const ship = new THREE.Group();     // rocks gently
   anchor.add(ship);
 
+  const underU = { uAmt: { value: 0 } };
+  let under = null;
   const NU = 140, NV = 34, us = [], vs = [];
   for (let i = 0; i <= NU; i++) us.push(0.5 - 0.5 * Math.cos(Math.PI * i / NU));
   for (let j = 0; j <= NV; j++) { const s = j / NV; vs.push(s < 0.35 ? 0.35 * Math.pow(s / 0.35, 1.6) : s); }
@@ -436,7 +464,7 @@ float vnoise(vec3 p) {
     }
     const tb = pos.length / 3;
     for (let j = 0; j <= NV; j++) { const p = hullPt(0, vs[j]); pos.push(p[0], p[1], p[2], p[0], p[1], -p[2]); }
-    for (let j = 0; j < NV; j++) { const a = tb + j * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+    for (let j = 0; j < NV; j++) { const a = tb + j * 2; idx.push(a, a + 3, a + 1, a, a + 2, a + 3); }      // stern plate, facing aft
     const hull = new THREE.BufferGeometry();
     hull.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     hull.setIndex(idx);
@@ -455,6 +483,10 @@ float vnoise(vec3 p) {
     const hullMesh = new THREE.Mesh(mergeGeos([hull, bulwark]), hullMat);
     hullMesh.castShadow = true; hullMesh.receiveShadow = true;
     ship.add(hullMesh);
+    under = new THREE.Mesh(hullMesh.geometry, new THREE.ShaderMaterial({ uniforms: underU, vertexShader: UNDER_VS, fragmentShader: UNDER_FS, transparent: true, depthWrite: false }));
+    under.renderOrder = 18;                                                   // over the sea, under the glowing tanks
+    under.layers.set(1);
+    ship.add(under);
   }
   const S = {}; // ship parts
   {
@@ -766,7 +798,7 @@ float vnoise(vec3 p) {
   const hotFlat = hot.flat();
 
   // ---- per frame ----
-  let sS = 0, shadowKey = '', shadowAge = 0;
+  let sS = 0, shadowKey = '', shadowAge = 0, low = 0, mid = 0, placed = false;
   const buf = new THREE.Vector2();
   const target = new THREE.Vector3(), eye = new THREE.Vector3(), tmp = new THREE.Vector3();
   const base = 0.03;
@@ -804,7 +836,16 @@ float vnoise(vec3 p) {
     eye.y = Math.max(eye.y, 0.45);
     camera.position.copy(eye);
     camera.lookAt(target);
-    camera.setViewOffset(W, H, mobile ? 0 : -(0.17 + lerp(A.sh ?? 0, B.sh ?? 0, t)) * W, mobile ? 0.19 * H : 0.02 * H, W, H);
+    // Before the first chapter the ship waits below the title and comes up with the page. On phones it also moves
+    // towards the middle between two chapters, while no text is over the lower half.
+    const lead = clamp(0.5 - P, 0, 1.4), f = P - 0.5 - Math.floor(P - 0.5);
+    const free = mobile && P > 0.5 && P < n - 0.5 ? sstep(0.1, 0.36, f) * (1 - sstep(0.58, 0.88, f)) : 0;
+    const below = lead * (mobile ? 0.86 : 0.55);
+    low = placed ? low + (below - low) * damp(12, dt) : below;
+    mid = placed ? mid + (free * 0.1 - mid) * damp(2.8, dt) : 0;
+    placed = true;
+    const down = low + mid;
+    camera.setViewOffset(W, H, mobile ? 0 : -(0.17 + lerp(A.sh ?? 0, B.sh ?? 0, t)) * W, ((mobile ? 0.19 : 0.02) - down) * H, W, H);
     camera.updateMatrixWorld();
 
     // light follows the ship so its shadows stay sharp
@@ -827,6 +868,8 @@ float vnoise(vec3 p) {
     compU.uTime.value = time;
     compU.uRes.value.copy(renderer.getDrawingBufferSize(buf));
     compU.uPx.value = renderer.getPixelRatio();
+    underU.uAmt.value = 0.88 * xr;
+    under.visible = xr > 0.01;
     hullU.uScan.value = L('scan');
     hullU.uScanX.value = -6.2 + 12.6 * ((time * 0.11) % 1);
     hullU.uSweep.value = 4 * xr * (1 - xr);
@@ -853,7 +896,7 @@ float vnoise(vec3 p) {
     const safeLeft = mobile ? 0 : W * 0.44, safeBottom = mobile ? H * 0.6 : H;
     ship.updateMatrixWorld();
     for (const h of hotFlat) {
-      const a = 1 - Math.min(1, Math.abs(sS - h.step) * 2.6);
+      const a = (1 - Math.min(1, Math.abs(sS - h.step) * 2.6)) * (1 - sstep(0.12, 0.4, lead));
       if (a <= 0.02) { labels.show(h.lb, 0); continue; }
       tmp.copy(h.v).applyMatrix4(h.world ? anchor.matrixWorld : ship.matrixWorld);
       const s = toScreen(tmp, camera, W, H);

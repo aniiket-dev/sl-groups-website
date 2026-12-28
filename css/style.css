@@ -125,9 +125,8 @@ html.lenis, html.lenis body { height: auto; }
 .shade {
   position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, rgba(2, 6, 14, .86) 0%, rgba(2, 6, 14, .78) 14%, rgba(2, 6, 14, .6) 27%, rgba(2, 6, 14, .36) 39%, rgba(2, 6, 14, .16) 49%, rgba(2, 6, 14, .05) 58%, rgba(2, 6, 14, 0) 66%);
-  opacity: 0; transition: opacity .6s ease;
+  opacity: 0;      /* set in main.js, it follows the scrolling */
 }
-.in-story .shade { opacity: 1; }
 .labels { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 
 .progress { position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: 2px; pointer-events: none; }
@@ -248,8 +247,8 @@ html.lenis, html.lenis body { height: auto; }
 }
 .story-ship { --c-top: var(--bg-2); }
 .story-ship::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; z-index: 0; height: 52vh; pointer-events: none;
-  background: linear-gradient(0deg, rgba(6, 17, 32, 0), var(--c-top) 70%);
+  content: ""; position: absolute; left: 0; right: 0; top: 0; z-index: 0; height: calc(clamp(100px, 13vw, 170px) + 340px); pointer-events: none;
+  background: linear-gradient(180deg, var(--c-top) 36%, rgba(6, 17, 32, .84) 60%, rgba(6, 17, 32, .5) 80%, rgba(6, 17, 32, 0));
 }
 .step {
   position: relative; z-index: 1; display: flex; align-items: center;
@@ -833,6 +832,7 @@ details.pgrp .pills { padding: 2px 14px 16px; }
   .step-hero { align-items: flex-end; min-height: 100svh; padding-top: 0; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .step-short { min-height: 92svh; }
   .step-last { min-height: 125svh; }
+  .story-ship .step-last { padding-top: 58svh; }
   .s-card, .s-card.mini, .step-hero .s-card {
     width: 100%; padding: 20px 18px 18px; border-radius: 20px; text-shadow: none;
     background: linear-gradient(180deg, rgba(5, 12, 22, .6), rgba(5, 12, 22, .92));

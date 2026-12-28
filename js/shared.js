@@ -9,10 +9,11 @@ const SLG = window.SLG;
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const pause = () => new Promise(done => requestAnimationFrame(() => setTimeout(done, 0)));      // lets the browser draw a frame first
 const quiet = { moved: 0, worked: 0 };                                                          // when the page last moved, and when a big job last ran
-async function calm(limit = 5000) {
+async function calm(limit = 5000, hurry = () => false) {          // hurry: stop waiting, it is needed now
   const start = performance.now();
-  while (performance.now() - quiet.moved < 350 && performance.now() - start < limit) await wait(100);
-  await new Promise(done => ('requestIdleCallback' in window ? requestIdleCallback(done, { timeout: 400 }) : pause().then(done)));
+  while (!hurry() && performance.now() - quiet.moved < 350 && performance.now() - start < limit) await wait(60);
+  if (hurry() || !('requestIdleCallback' in window)) await pause();
+  else await new Promise(done => requestIdleCallback(done, { timeout: 400 }));
   quiet.worked = performance.now();
 }
 

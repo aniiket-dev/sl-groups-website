@@ -60,6 +60,8 @@ const stories = $$('[data-story]').map(el => ({
 const earthStory = stories.find(s => s.name === 'earth');
 const shipStory = stories.find(s => s.name === 'ship');
 
+const shipCards = shipStory ? shipStory.steps.map(st => ({ el: $('.s-card', st), top: 0, from: 0, a: 1 })).filter(c => c.el) : [];
+
 let vw = innerWidth, vh = innerHeight, docH = 1, headerH = 70, mobile = false;
 let lenis = null, scene = null, formTop = 0, formBot = -1;
 
@@ -74,6 +76,11 @@ function measure() {
     s.tops = s.steps.map(st => st.getBoundingClientRect().top + y);
     s.hs = s.steps.map(st => st.offsetHeight || 1);
   }
+  shipCards.forEach((c, i) => {
+    const r = c.el.getBoundingClientRect();
+    c.top = r.top + y;
+    c.from = Math.min(vh * 0.43, vh * 0.92 - r.height, c.top - stepCenter(shipStory, i) - 4);     // where on the screen the card starts to fade
+  });
   docH = root.scrollHeight;
   const fc = $('.fcard');
   if (fc) { const r = fc.getBoundingClientRect(); formTop = r.top + y; formBot = r.bottom + y; }
@@ -496,6 +503,16 @@ async function init3D() {
 }
 
 /* ---------- the one animation loop ---------- */
+// is the ship about to be on screen? Within two and a half screens, or less than 3.5 seconds away at the average scrolling speed
+let paceY = 0, pace = 0;
+function shipSoon(y, dt) {
+  pace += ((y - paceY) / Math.max(dt, 0.001) - pace) * Math.min(1, dt * 1.2);
+  paceY = y;
+  if (!shipStory) return false;
+  const gap = y < shipStory.top ? shipStory.top - vh - y : Math.max(0, y - shipStory.bottom), speed = y < shipStory.top ? pace : -pace;
+  return gap < vh * 2.5 || speed > 40 && gap / speed < 3.5;
+}
+const shade = $('.shade');
 const ui = { solid: null, p: -1, inStory: null, wa: null, canvasOn: null };
 let last = performance.now();
 function loop(now) {
@@ -527,6 +544,19 @@ function loop(now) {
       if (idx !== s.idx) { s.btns.forEach((b, k) => b.classList.toggle('on', k === idx)); s.idx = idx; }
     }
   }
+  // phones: the ship is at the top of the screen, so a text card fades out before it would slide over the ship
+  // (a card that is taller than the free space can first be read to its end)
+  if (active === shipStory) for (const c of shipCards) {
+    const t = mobile && scene ? Math.min(1, Math.max(0, (c.top - y - c.from) / (vh * 0.17) + 1)) : 1;
+    const a = Math.round(t * t * (3 - 2 * t) * 50) / 50;
+    if (a !== c.a) { c.a = a; c.el.style.opacity = a < 1 ? a : ''; c.el.style.pointerEvents = a > 0.3 ? '' : 'none'; }
+  }
+  // the dark layer behind the text comes in and leaves with the story; on phones it stays light under the title of
+  // the ship story, so the ship below the title is bright
+  let dark = active ? Math.min(1, Math.max(0, (active.vis / vh - 0.25) / 0.35)) : 0;
+  if (mobile && active && active === shipStory) dark *= Math.min(1, 0.2 + Math.max(0, shipStory.P - 0.15) * 3.2);
+  dark = Math.round(dark * 40) / 40;
+  if (shade && dark !== ui.dark) { shade.style.opacity = dark; ui.dark = dark; }
   const canvasOn = !!active;
   if (canvasOn !== ui.canvasOn) { root.classList.toggle('scene-off', !canvasOn); ui.canvasOn = canvasOn; }
   const formInView = y + vh > formTop + 120 && y < formBot - 120;   // the form has its own WhatsApp button
@@ -538,7 +568,7 @@ function loop(now) {
   mouse.y += (mouseT.y - mouse.y) * k;
   if (scene) {
     scene.frame(dt, {
-      y, nearShip: !!shipStory && y > shipStory.top - vh * 6,
+      y, nearShip: !!shipStory && (!earthStory || y > earthStory.bottom - vh), shipSoon: shipSoon(y, rawDt),
       active: active ? active.name : null,
       earthP: earthStory ? earthStory.P : 0,
       shipP: shipStory ? shipStory.P : 0,
