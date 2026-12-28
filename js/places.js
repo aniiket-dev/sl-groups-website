@@ -79,7 +79,7 @@ const SHIP_HOTSPOTS = [
 ];
 
 // Major ports worldwide by region (markers on the globe and the world map).
-// SL Groups Marine Pvt. Ltd. covers 420+ ports; this list only shows where vessels most often call.
+// SL Groups Marine Pvt. Ltd. covers 320+ ports; this list only shows where vessels most often call.
 const WORLD_PORTS = [
   {"n": "Kandla", "c": "India", "lat": 23.03, "lon": 70.22, "r": "india", "hub": false},
   {"n": "Mundra", "c": "India", "lat": 22.74, "lon": 69.7, "r": "india", "hub": false},
@@ -163,6 +163,26 @@ const WORLD_PORTS = [
   {"n": "Savannah", "c": "USA", "lat": 32.08, "lon": -81.09, "r": "americas", "hub": false},
   {"n": "Houston", "c": "USA", "lat": 29.73, "lon": -95.27, "r": "americas", "hub": true},
   {"n": "Los Angeles / Long Beach", "c": "USA", "lat": 33.75, "lon": -118.22, "r": "americas", "hub": true},
+  {"n": "Oakland", "c": "USA", "lat": 37.8, "lon": -122.3, "r": "americas", "hub": false},
+  {"n": "Seattle", "c": "USA", "lat": 47.58, "lon": -122.35, "r": "americas", "hub": false},
+  {"n": "Tacoma", "c": "USA", "lat": 47.27, "lon": -122.41, "r": "americas", "hub": false},
+  {"n": "San Diego", "c": "USA", "lat": 32.69, "lon": -117.15, "r": "americas", "hub": false},
+  {"n": "New Orleans", "c": "USA", "lat": 29.93, "lon": -90.06, "r": "americas", "hub": false},
+  {"n": "Corpus Christi", "c": "USA", "lat": 27.81, "lon": -97.4, "r": "americas", "hub": false},
+  {"n": "Galveston", "c": "USA", "lat": 29.31, "lon": -94.8, "r": "americas", "hub": false},
+  {"n": "Port Arthur", "c": "USA", "lat": 29.86, "lon": -93.94, "r": "americas", "hub": false},
+  {"n": "Lake Charles", "c": "USA", "lat": 30.21, "lon": -93.25, "r": "americas", "hub": false},
+  {"n": "Mobile", "c": "USA", "lat": 30.7, "lon": -88.04, "r": "americas", "hub": false},
+  {"n": "Boston", "c": "USA", "lat": 42.34, "lon": -71.02, "r": "americas", "hub": false},
+  {"n": "Philadelphia", "c": "USA", "lat": 39.89, "lon": -75.14, "r": "americas", "hub": false},
+  {"n": "Baltimore", "c": "USA", "lat": 39.25, "lon": -76.54, "r": "americas", "hub": false},
+  {"n": "Norfolk", "c": "USA", "lat": 36.92, "lon": -76.33, "r": "americas", "hub": false},
+  {"n": "Charleston", "c": "USA", "lat": 32.79, "lon": -79.93, "r": "americas", "hub": false},
+  {"n": "Jacksonville", "c": "USA", "lat": 30.39, "lon": -81.55, "r": "americas", "hub": false},
+  {"n": "Miami", "c": "USA", "lat": 25.77, "lon": -80.17, "r": "americas", "hub": false},
+  {"n": "Port Everglades", "c": "USA", "lat": 26.09, "lon": -80.12, "r": "americas", "hub": false},
+  {"n": "Tampa", "c": "USA", "lat": 27.93, "lon": -82.44, "r": "americas", "hub": false},
+  {"n": "Port Canaveral", "c": "USA", "lat": 28.41, "lon": -80.61, "r": "americas", "hub": false},
   {"n": "Panama Canal", "c": "Panama", "lat": 8.95, "lon": -79.57, "r": "americas", "hub": true},
   {"n": "Cartagena", "c": "Colombia", "lat": 10.39, "lon": -75.53, "r": "americas", "hub": false},
   {"n": "Santos", "c": "Brazil", "lat": -23.96, "lon": -46.3, "r": "americas", "hub": true},
