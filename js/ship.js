@@ -293,7 +293,7 @@ async function buildShip(ctx) {
   // ---- materials ----
   const std = (color, roughness, metalness, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
   const M = {
-    deck: std(0x8a9a83, 0.85, 0.05),
+    deck: std(0x648f70, 0.85, 0.05),
     white: std(0xe6ebee, 0.5, 0.1),
     grey: std(0xa3adb5, 0.45, 0.5),
     steel: std(0x6f7a84, 0.5, 0.6),
@@ -341,7 +341,8 @@ float vnoise(vec3 p) {
   };
   for (const [k, m] of Object.entries(M)) if (k !== 'glass' && k !== 'lit') weather(m, k === 'white');
 
-  // hull paint: red antifouling below the waterline, black boot-top, dark blue topsides, draft marks
+  // hull paint, chosen to stand out from the blue sea: white topsides with a blue stripe under the deck edge,
+  // red antifouling that shows above the waterline, draft marks
   const hullU = { uScan: { value: 0 }, uScanX: { value: 0 }, uSweep: { value: 0 }, uSweepX: { value: -9 } };
   const hullMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.2 });
   hullMat.onBeforeCompile = sh => {
@@ -355,15 +356,17 @@ float vnoise(vec3 p) {
         {
           float y = vHP.y, x = vHP.x;
           float aa = fwidth(y) * 1.2 + 1e-4, ax = fwidth(x) * 1.2 + 1e-4;
-          vec3 red = vec3(0.262, 0.024, 0.016), boot = vec3(0.010, 0.011, 0.014), side = vec3(0.009, 0.040, 0.108);
-          vec3 c = mix(red, boot, smoothstep(-0.05 - aa, -0.05 + aa, y));
-          c = mix(c, side, smoothstep(0.04 - aa, 0.04 + aa, y));
+          float dk = 0.45 + 0.24 * smoothstep(3.4, 6.2, x) + 0.05 * (1.0 - smoothstep(-6.1, -4.6, x));   // height of the deck edge, as deckY
+          vec3 red = vec3(0.400, 0.026, 0.020), navy = vec3(0.012, 0.030, 0.070), white = vec3(0.760, 0.780, 0.800), blue = vec3(0.004, 0.170, 0.480);
+          vec3 c = mix(red, navy, smoothstep(0.130 - aa, 0.130 + aa, y));
+          c = mix(c, white, smoothstep(0.152 - aa, 0.152 + aa, y));
+          c = mix(c, blue, smoothstep(dk - 0.135 - aa, dk - 0.135 + aa, y) * (1.0 - smoothstep(dk - 0.075 - aa, dk - 0.075 + aa, y)));
           float mk = 0.0;
           for (int k = 0; k < 2; k++) {
             float cx = k == 0 ? 5.62 : -5.78;
             float inX = 1.0 - smoothstep(0.035 - ax, 0.035 + ax, abs(x - cx));
             float tick = 1.0 - smoothstep(0.006 - aa, 0.006 + aa, abs(fract((y + 0.7) / 0.1) - 0.5) * 0.1);
-            mk = max(mk, inX * tick * step(-0.68, y) * step(y, 0.02));
+            mk = max(mk, inX * tick * step(-0.68, y) * step(y, 0.12));
           }
           c = mix(c, vec3(0.75), mk * 0.9);
           float seam = (1.0 - smoothstep(0.0, ax * 1.5, abs(fract(x / 0.55 + 0.5) - 0.5) * 0.55)) * 0.5
@@ -373,10 +376,10 @@ float vnoise(vec3 p) {
           float hst = vnoise(vec3(x * 24.0, y * 2.2, vHP.z * 6.0));
           float topside = smoothstep(0.02, 0.1, y);
           vec3 rust = vec3(0.09, 0.034, 0.018);
-          c = mix(c, rust, smoothstep(0.68, 0.96, hst) * topside * 0.45);
+          c = mix(c, rust, smoothstep(0.68, 0.96, hst) * topside * 0.2);
           c = mix(c, rust, (1.0 - smoothstep(0.025, 0.07, abs(x - 5.32))) * smoothstep(0.02, 0.24, y) * (1.0 - smoothstep(0.24, 0.3, y)) * 0.6);
           c *= 0.92 + 0.16 * hn;
-          c = mix(c, vec3(0.035, 0.04, 0.025), (1.0 - smoothstep(-0.01, 0.09, y)) * smoothstep(-0.15, -0.05, y) * 0.45);
+          c = mix(c, vec3(0.035, 0.04, 0.025), (1.0 - smoothstep(-0.01, 0.09, y)) * smoothstep(-0.15, -0.05, y) * 0.3);
           diffuseColor.rgb = c;
         }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.82, 0.48, smoothstep(-0.06, 0.04, vHP.y));')
@@ -460,7 +463,7 @@ float vnoise(vec3 p) {
       const p = hullPt(us[i], 1), zz = lerp(-p[2], p[2], k / K), cam = 0.025 * (1 - (p[2] > 1e-3 ? (zz / p[2]) ** 2 : 1));
       pos.push(p[0], p[1] + cam - 0.002, zz);
     }
-    for (let i = 0; i < NU; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + K + 1; idx.push(a, b, b + 1, a, b + 1, a + 1); }
+    for (let i = 0; i < NU; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + K + 1; idx.push(a, b + 1, b, a, a + 1, b + 1); }      // facing up
     const deck = new THREE.BufferGeometry();
     deck.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     deck.setIndex(idx);
