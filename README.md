@@ -8,6 +8,7 @@ This is the complete website. Open `index.html` to see it. Upload these files to
 | `css/style.css` | Colours, fonts and layout (CSS) |
 | `js/` | Menus, quote form, certificates, 3D Earth and ship (JavaScript) |
 | `images/` | Logo, icons and ISO certificates |
+| `fonts/` | The two fonts of the website |
 | `404.html` | Shown when someone opens a wrong address |
 | `robots.txt`, `sitemap.xml` | Help Google find the website |
 | `site.webmanifest` | Name and icon when the website is saved to a phone |

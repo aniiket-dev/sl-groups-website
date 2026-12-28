@@ -5,6 +5,17 @@
 'use strict';
 const SLG = window.SLG;
 
+// ---- timing: big jobs are done in small steps, and only when nobody is scrolling ----
+const wait = ms => new Promise(done => setTimeout(done, ms));
+const pause = () => new Promise(done => requestAnimationFrame(() => setTimeout(done, 0)));      // lets the browser draw a frame first
+const quiet = { moved: 0, worked: 0 };                                                          // when the page last moved, and when a big job last ran
+async function calm(limit = 5000) {
+  const start = performance.now();
+  while (performance.now() - quiet.moved < 350 && performance.now() - start < limit) await wait(100);
+  await new Promise(done => ('requestIdleCallback' in window ? requestIdleCallback(done, { timeout: 400 }) : pause().then(done)));
+  quiet.worked = performance.now();
+}
+
 const DEG = Math.PI / 180;
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -206,5 +217,5 @@ function makeStars(count, radius, upperOnly = false) {
   return st;
 }
 
-Object.assign(SLG, { DEG, clamp, lerp, sstep, ease, easeOut, damp, wrap180, llv, slerpUnit, keyParam, mergeGeos, withAttr, Labels, toScreen, BAKE_VS, bake, NOISE, glowPoints, makeStars });
+Object.assign(SLG, { wait, pause, quiet, calm, DEG, clamp, lerp, sstep, ease, easeOut, damp, wrap180, llv, slerpUnit, keyParam, mergeGeos, withAttr, Labels, toScreen, BAKE_VS, bake, NOISE, glowPoints, makeStars });
 })();

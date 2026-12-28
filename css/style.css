@@ -4,6 +4,10 @@
    Montserrat (display, caps) over DM Sans (text).
    ========================================================================== */
 
+/* Montserrat and DM Sans, SIL Open Font License 1.1 (openfontlicense.org) */
+@font-face { font-family: "Montserrat"; src: url("../fonts/montserrat.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+
 :root {
   color-scheme: dark;
   --bg: #030812;
@@ -726,6 +730,30 @@ select.inp option, select.inp optgroup { background: #0A1828; color: var(--ink);
 .sec .wm-legend .k-hq { background: var(--ink); box-shadow: 0 0 0 3px rgba(15, 29, 43, .14); }
 .sec .wm-legend .k-hub { background: var(--orange); box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--orange); }
 .sec .wm-legend .k-pt { background: var(--azure); }
+.sec .wm-nd path { fill: #8CC4E8; stroke: #0577BB; stroke-width: .8; stroke-linejoin: round; }
+.sec .wm-ports circle.nd { fill: #fff; stroke: #0B4A75; stroke-width: 1.3; }
+.sec .wm-labels text.nd { fill: #0B4A75; font-weight: 700; }
+.sec .wm-legend .k-nd { width: 14px; height: 10px; border-radius: 3px; background: #8CC4E8; box-shadow: inset 0 0 0 1px #0577BB; }
+/* countries where the team has worked: a highlighted card with its own map */
+.nordic { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); margin-top: 16px; overflow: hidden; border-radius: 18px; background: #fff; box-shadow: 0 0 0 2px #0577BB, 0 18px 40px -26px rgba(5, 119, 187, .7); }
+.nmap { display: block; width: 100%; height: 100%; min-height: 400px; background: #DCE9F2; }
+.n-land { fill: #F7F6F1; stroke: #F7F6F1; stroke-width: .6; }
+.n-here path { fill: #0577BB; stroke: #fff; stroke-width: .8; stroke-linejoin: round; }
+.n-pins .pin { fill: #fff; stroke: #021333; stroke-width: 1.6; }
+.n-pins .ring { fill: none; stroke: #fff; stroke-width: 1.4; opacity: 0; animation: nping 3.2s ease-out calc(var(--i) * .19s) infinite; }
+@keyframes nping { 0% { transform: scale(1); opacity: .9; } 45%, 100% { transform: scale(3.4); opacity: 0; } }
+.n-names text { fill: #0F1D2B; font: 600 12px var(--body); paint-order: stroke; stroke: rgba(255, 255, 255, .92); stroke-width: 3px; stroke-linejoin: round; }
+.n-names .big { font: 700 15px var(--display); }
+.n-names .in { fill: #fff; stroke: none; }
+.nd-text { align-self: center; padding: clamp(24px, 3.4vw, 44px); }
+.nd-done { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 14px 7px 10px; border-radius: 999px; background: #0577BB; color: #fff; font: 700 13px/1 var(--body); }
+.nd-done svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.nd-text h3 { margin: 16px 0 0; font: 700 clamp(23px, 2.5vw, 34px)/1.15 var(--display); letter-spacing: -.02em; }
+.nd-text h3 + p { margin: 10px 0 0; max-width: 56ch; color: var(--dim); font-size: 16px; line-height: 1.6; }
+.nd-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.nd-list h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font: 700 16px/1.2 var(--display); }
+.flag { flex: none; width: 25px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(15, 29, 43, .14); }
+.nd-list ul { list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 1.85; color: var(--soft); }
 .sec .anyport { background: #0B4A75; border: 0; color: #fff; }
 .sec .anyport .btn-o { background: #fff; color: #0B3A5E; }
 .sec .anyport p { color: #D3E3F0; }
@@ -801,6 +829,7 @@ details.pgrp .pills { padding: 2px 14px 16px; }
 @media (max-width: 860px) {
   .head, .about, .faq, .quote { grid-template-columns: 1fr; }
   .regions { grid-template-columns: 1fr 1fr; }
+  .nordic { grid-template-columns: minmax(0, 290px) minmax(0, 1fr); }
   .fgrid { grid-template-columns: 1fr 1fr; }
   .fbrand { grid-column: 1 / -1; }
   /* certificates swipe sideways */
@@ -862,11 +891,19 @@ details.pgrp .pills { padding: 2px 14px 16px; }
   .s-card h1.tagline { font-size: clamp(27px, 7.8vw, 36px); text-wrap: balance; }
   .tagline br { display: none; }
 }
+@media (max-width: 680px) {
+  .nordic { grid-template-columns: 1fr; }
+  .nmap { height: 330px; min-height: 0; }
+}
 @media (max-width: 560px) {
   .astats { grid-template-columns: 1fr 1fr; gap: 10px; }
   .astat { padding: 20px 16px 16px; min-height: 140px; }
   .steps4 { grid-template-columns: 1fr; }
   .regions { gap: 10px; }
+  .nd-text { padding: 22px 18px 20px; }
+  .nd-list { gap: 14px 12px; margin-top: 18px; padding-top: 18px; }
+  .nd-list h4 { flex-direction: column; align-items: flex-start; gap: 7px; font-size: 15px; }
+  .nd-list ul { font-size: 14px; }
   .region { padding: 16px 14px 12px; }
   .region ul { font-size: 13px; line-height: 1.75; }
   .anyport { grid-template-columns: 1fr; padding: 22px 18px; }

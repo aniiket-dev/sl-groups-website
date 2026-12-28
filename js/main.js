@@ -230,7 +230,14 @@ const io = 'IntersectionObserver' in window
       }
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 })
   : null;
-$$('[data-reveal], [data-split]').forEach(el => (io ? io.observe(el) : reveal(el)));
+// the opening: the text appears once its fonts are here (or after a moment), so the letters never change while it moves
+const fontsHere = document.fonts && document.fonts.load
+  ? Promise.race([Promise.all([document.fonts.load('700 1em Montserrat'), document.fonts.load('400 1em "DM Sans"')]).catch(() => {}), new Promise(done => setTimeout(done, 1200))])
+  : Promise.resolve();
+fontsHere.then(() => {
+  measure();
+  $$('[data-reveal], [data-split]').forEach(el => (io ? io.observe(el) : reveal(el)));
+});
 
 /* ---------- pointer: card spotlight + 3D parallax ---------- */
 const mouse = { x: 0, y: 0 }, mouseT = { x: 0, y: 0 };
@@ -531,6 +538,7 @@ function loop(now) {
   mouse.y += (mouseT.y - mouse.y) * k;
   if (scene) {
     scene.frame(dt, {
+      y, nearShip: !!shipStory && y > shipStory.top - vh * 6,
       active: active ? active.name : null,
       earthP: earthStory ? earthStory.P : 0,
       shipP: shipStory ? shipStory.P : 0,
@@ -555,5 +563,5 @@ addEventListener('load', () => {
 measure();
 requestAnimationFrame(loop);
 initLenis();
-init3D();
+fontsHere.then(() => requestAnimationFrame(() => setTimeout(init3D, 80)));      // the text starts first, then the 3D is prepared
 })();

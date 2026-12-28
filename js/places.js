@@ -79,7 +79,7 @@ const SHIP_HOTSPOTS = [
 ];
 
 // Major ports worldwide by region (markers on the globe and the world map).
-// SL Groups Marine Pvt. Ltd. works at any port; this list only shows where vessels most often call.
+// SL Groups Marine Pvt. Ltd. covers 420+ ports; this list only shows where vessels most often call.
 const WORLD_PORTS = [
   {"n": "Kandla", "c": "India", "lat": 23.03, "lon": 70.22, "r": "india", "hub": false},
   {"n": "Mundra", "c": "India", "lat": 22.74, "lon": 69.7, "r": "india", "hub": false},
@@ -132,6 +132,21 @@ const WORLD_PORTS = [
   {"n": "Genoa", "c": "Italy", "lat": 44.41, "lon": 8.92, "r": "europe", "hub": false},
   {"n": "Piraeus", "c": "Greece", "lat": 37.94, "lon": 23.64, "r": "europe", "hub": false},
   {"n": "Istanbul (Ambarli)", "c": "Türkiye", "lat": 40.97, "lon": 28.69, "r": "europe", "hub": false},
+  {"n": "Oslo", "c": "Norway", "lat": 59.9, "lon": 10.73, "r": "nordic", "hub": false},
+  {"n": "Bergen", "c": "Norway", "lat": 60.4, "lon": 5.3, "r": "nordic", "hub": false},
+  {"n": "Stavanger", "c": "Norway", "lat": 58.97, "lon": 5.74, "r": "nordic", "hub": false},
+  {"n": "Trondheim", "c": "Norway", "lat": 63.44, "lon": 10.4, "r": "nordic", "hub": false},
+  {"n": "Narvik", "c": "Norway", "lat": 68.43, "lon": 17.4, "r": "nordic", "hub": false},
+  {"n": "Helsinki", "c": "Finland", "lat": 60.16, "lon": 24.96, "r": "nordic", "hub": false},
+  {"n": "HaminaKotka", "c": "Finland", "lat": 60.46, "lon": 26.95, "r": "nordic", "hub": false},
+  {"n": "Turku", "c": "Finland", "lat": 60.43, "lon": 22.23, "r": "nordic", "hub": false},
+  {"n": "Rauma", "c": "Finland", "lat": 61.13, "lon": 21.47, "r": "nordic", "hub": false},
+  {"n": "Kokkola", "c": "Finland", "lat": 63.86, "lon": 23.03, "r": "nordic", "hub": false},
+  {"n": "Copenhagen", "c": "Denmark", "lat": 55.69, "lon": 12.6, "r": "nordic", "hub": false},
+  {"n": "Aarhus", "c": "Denmark", "lat": 56.15, "lon": 10.22, "r": "nordic", "hub": false},
+  {"n": "Fredericia", "c": "Denmark", "lat": 55.56, "lon": 9.75, "r": "nordic", "hub": false},
+  {"n": "Esbjerg", "c": "Denmark", "lat": 55.47, "lon": 8.43, "r": "nordic", "hub": false},
+  {"n": "Aalborg", "c": "Denmark", "lat": 57.05, "lon": 9.92, "r": "nordic", "hub": false},
   {"n": "Port Said", "c": "Egypt", "lat": 31.26, "lon": 32.3, "r": "africa", "hub": true},
   {"n": "Tanger Med", "c": "Morocco", "lat": 35.89, "lon": -5.5, "r": "africa", "hub": false},
   {"n": "Djibouti", "c": "Djibouti", "lat": 11.6, "lon": 43.13, "r": "africa", "hub": false},

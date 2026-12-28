@@ -8,7 +8,7 @@
 (() => {
 'use strict';
 const SLG = window.SLG;
-const { Labels } = SLG;
+const { Labels, pause, calm, quiet } = SLG;
 const { buildEarth } = SLG;
 const { buildShip } = SLG;
 
@@ -36,38 +36,53 @@ async function createScene({ canvas, labelsHost, onReady }) {
   // prepare shaders ahead of use (in parallel where the browser supports it; Firefox compiles them directly)
   const parallel = renderer.extensions.has('KHR_parallel_shader_compile');
   const warm = (sc, cam) => (parallel ? renderer.compileAsync(sc, cam) : Promise.resolve().then(() => renderer.compile(sc, cam))).catch(() => {});
-  const idle = (fn, timeout = 1500) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout }) : setTimeout(fn, 250));
-
-  const earth = buildEarth(ctx);
-  warm(earth.scene, earth.camera);
-  let ship = null;
-  function ensureShip() {
-    if (!ship) { ship = buildShip(ctx); ship.prepare(); }
-    return ship;
-  }
   const lite = lowPower || !!(navigator.connection && navigator.connection.saveData);
-  earth.load({ small: mobile0, lite }, () => {
-    onReady && onReady();
-    // build the vessel scene in a quiet moment after the Earth is up, prepare its shaders, then draw it once
-    // off-screen so its shadows and sea reflection are ready before anyone scrolls there
-    setTimeout(() => idle(() => {
-      ensureShip();
-      warm(ship.scene, ship.camera).then(() => idle(() => {
-        if (lastActive === 'ship') return;
-        const rt = new THREE.WebGLRenderTarget(64, 64), prev = renderer.getRenderTarget();
-        ship.update(0.016, 0, 0, { x: 0, y: 0 }, W, H, mobile, false);
-        renderer.setRenderTarget(rt);
-        renderer.render(ship.scene, ship.camera);
-        renderer.setRenderTarget(prev);
-        rt.dispose();
-        labels.hideAll(ship.labels);   // the warm-up must not leave vessel labels on screen
-      }));
-    }), 1500);
-  });
+  const kind = { small: mobile0, lite };
+
+  // The opening. Everything the first view needs is prepared out of sight; only then does the globe appear and move.
+  const earth = await buildEarth(ctx);
+  let prepared = false, shown = 0, drawn = 0, waiting = false, sharpening = false;
+  Promise.all([warm(earth.scene, earth.camera), earth.load()]).then(() => { prepared = true; });
+
+  // true once the graphics chip has finished everything it was asked to do so far
+  const chipDone = async (limit = 3000) => {
+    const gl = renderer.getContext(), sign = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), start = performance.now();
+    gl.flush();
+    while (sign && performance.now() - start < limit) {
+      await pause();
+      if (gl.clientWaitSync(sign, 0, 0) !== gl.TIMEOUT_EXPIRED) break;
+    }
+    gl.deleteSync(sign);
+  };
+
+  // The vessel is built in small steps while the visitor is in the sections before it, where no 3D is on screen.
+  let ship = null, shipAsked = false;
+  async function prepareShip() {
+    if (shipAsked) return;
+    shipAsked = true;
+    const rest = () => (lastActive === 'ship' ? pause() : calm());          // somebody jumped straight there: no waiting
+    await rest();
+    const s = await buildShip(ctx);
+    await rest();
+    s.prepare();
+    await warm(s.scene, s.camera);
+    await rest();
+    // draw it once off-screen, so its shadows and sea reflection are ready before anyone scrolls there
+    const rt = new THREE.WebGLRenderTarget(64, 64), prev = renderer.getRenderTarget();
+    s.update(0.016, 0, 0, { x: 0, y: 0 }, W, H, mobile, false);
+    renderer.setRenderTarget(rt);
+    renderer.render(s.scene, s.camera);
+    renderer.setRenderTarget(prev);
+    rt.dispose();
+    labels.hideAll(s.labels);
+    await chipDone();
+    ship = s;
+    canvas.style.opacity = '';
+  }
 
   // Sharpness per scene: the Earth is light to draw, so it keeps full resolution; the vessel (sea
   // reflections, shadows) is capped on built-in graphics chips so scrolling stays smooth.
-  let W = 1, H = 1, mobile = false, lastActive = null, cur = 'earth', curPR = 0;
+  let W = 1, H = 1, mobile = false, lastActive = null, cur = 'earth', curPR = 0, lastY = -1;
   const cap = { earth: lowPower ? 1 : 2, ship: lowPower ? 0.8 : integrated ? (mobile0 ? 1.75 : 1.5) : 2 };
   const Q = { earth: { q: 1, slow: 0, fast: 0 }, ship: { q: lowPower ? 0.8 : 1, slow: 0, fast: 0 } };
   const t0 = performance.now();
@@ -80,13 +95,31 @@ async function createScene({ canvas, labelsHost, onReady }) {
     renderer.setSize(W, H, false);
   }
   function resize(w, h, isMobile) {
-    W = Math.max(1, w); H = Math.max(1, h); mobile = isMobile;
+    w = Math.max(1, w); h = Math.max(1, h); mobile = isMobile;
+    if (w === W && h === H) return;                                         // a phone's address bar came or went: the picture stays as it is
+    W = w; H = h;
     applySize(true);
   }
 
   function frame(dt, st) {
-    const time = (performance.now() - t0) / 1000;
-    const active = st.active;
+    const now = performance.now(), time = (now - t0) / 1000, active = st.active;
+    if (st.y !== lastY) { lastY = st.y; quiet.moved = now; }
+    if (!prepared) return;
+    if (!shown) {
+      // the first frames are the slow ones, so they are drawn before the globe is shown
+      if (drawn < 3) {
+        drawn++;
+        earth.update(0, time, st.earthP, st.mouse, W, H, mobile, st.reduce);
+        renderer.render(earth.scene, earth.camera);
+        labels.hideAll(earth.labels);
+      } else if (!waiting) {
+        waiting = true;
+        chipDone().then(() => { shown = performance.now(); earth.open(); if (onReady) onReady(); });
+      }
+      return;
+    }
+    if (!sharpening && now - shown > 4000) { sharpening = true; earth.sharpen(kind); }
+    if (active === 'ship' || !active && st.nearShip) prepareShip();
     if (active !== lastActive) {
       if (active !== 'earth') labels.hideAll(earth.labels);
       if (active !== 'ship' && ship) labels.hideAll(ship.labels);
@@ -98,11 +131,14 @@ async function createScene({ canvas, labelsHost, onReady }) {
       earth.update(dt, time, st.earthP, st.mouse, W, H, mobile, st.reduce);
       renderer.render(earth.scene, earth.camera);
     } else {
-      ensureShip().update(dt, time, st.shipP, st.mouse, W, H, mobile, st.reduce);
+      if (!ship) { canvas.style.opacity = '0'; return; }                    // fades in as soon as it is ready
+      ship.update(dt, time, st.shipP, st.mouse, W, H, mobile, st.reduce);
       renderer.render(ship.scene, ship.camera);
     }
     // adaptive quality, per scene: if frames stay slow (11–30 fps), render fewer pixels; recover when fast
     // again. Very long gaps are the browser pausing a background tab, not slowness, so they are ignored.
+    // Frames during the opening, or next to a big job, say nothing about the device either.
+    if (now - shown < 7000 || now - quiet.worked < 1500) return;
     const raw = st.rawDt || dt, A = Q[cur], floor = cur === 'earth' ? 0.75 : 0.55;
     if (raw > 0.034 && raw < 0.09) { A.slow++; A.fast = 0; } else if (raw < 0.02) { A.fast++; A.slow = Math.max(0, A.slow - 1); }
     if (A.slow > 45 && A.q > floor) { A.q = Math.max(floor, A.q - 0.15); A.slow = 0; applySize(false); }

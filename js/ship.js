@@ -7,7 +7,7 @@
 (() => {
 'use strict';
 const SLG = window.SLG;
-const { DEG, clamp, lerp, sstep, ease, damp, keyParam, mergeGeos, withAttr, toScreen, bake, glowPoints, NOISE } = SLG;
+const { pause, DEG, clamp, lerp, sstep, ease, damp, keyParam, mergeGeos, withAttr, toScreen, bake, glowPoints, NOISE } = SLG;
 const { SHIP_HOTSPOTS } = SLG;
 
 // ---- hull shape ----
@@ -233,7 +233,7 @@ void main(){
   gl_FragColor = vec4((mix(vCol, vec3(1.0), 0.18) * core + vCol * glow * 0.34 * (1.0 - core)) * a, max(core, glow * 0.4) * a);
 }`;
 
-function buildShip(ctx) {
+async function buildShip(ctx) {
   const { renderer, labels, mobile0, lowPower, integrated } = ctx;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.4, 9000);
@@ -287,6 +287,8 @@ function buildShip(ctx) {
   water.material.fragmentShader = SEA_FS;
   water.rotation.x = -Math.PI / 2;
   scene.add(water);
+
+  await pause();
 
   // ---- materials ----
   const std = (color, roughness, metalness, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
@@ -407,6 +409,8 @@ float vnoise(vec3 p) {
   };
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+  await pause();
 
   // ---- the ship ----
   const anchor = new THREE.Group();   // position and heading on the water
@@ -593,6 +597,8 @@ float vnoise(vec3 p) {
   foam.layers.set(1);
   anchor.add(foam);
 
+  await pause();
+
   // ---- quay (the ship berths here for the alongside chapters) ----
   const quay = new THREE.Group();
   scene.add(quay);
@@ -658,6 +664,8 @@ float vnoise(vec3 p) {
   }
   scene.add(moor);
 
+  await pause();
+
   // ---- service launch (anchorage chapters) ----
   const boat = new THREE.Group();
   {
@@ -682,6 +690,8 @@ float vnoise(vec3 p) {
   boom.castShadow = true;
   anchor.add(boom);
   const boomIndexCount = boomGeo.index.count;
+
+  await pause();
 
   // ---- glowing compartments (x-ray chapters) ----
   const compFaces = [], compEdges = [];

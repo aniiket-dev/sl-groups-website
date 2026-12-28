@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 const SLG = window.SLG;
-const { DEG, clamp, lerp, sstep, ease, easeOut, damp, wrap180, llv, slerpUnit, keyParam, toScreen, makeStars } = SLG;
+const { wait, pause, calm, DEG, clamp, lerp, sstep, ease, easeOut, damp, wrap180, llv, slerpUnit, keyParam, toScreen, makeStars } = SLG;
 const { HQ, OFFICES, PORTS, PORT_LABELS, ROUTES, STRAITS, WORLD_PORTS, WORLD_LANES } = SLG;
 
 // Earth pictures, stored with the site in js/earth-images/. They were made for this site from public-domain
@@ -14,14 +14,16 @@ const { HQ, OFFICES, PORTS, PORT_LABELS, ROUTES, STRAITS, WORLD_PORTS, WORLD_LAN
 const PICTURES = document.currentScript.src.replace(/[^/]*$/, 'earth-images/');
 SLG.pictures = {};
 const FILES = {
-  first: 'earth-2k',                                                        // 2048 × 1024: first picture
-  phone: 'earth-4k',                                                        // 4096 × 2048: phones
-  tiles: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `earth-8k-${n}`),                // 8192 × 4096 in 4 × 2 tiles: computers
-  region: { full: 'region-4k', small: 'region-2k' },                        // close-ups: the Gulf, India, Malacca
-  clouds: { full: 'clouds-4k', small: 'clouds-2k' },
-  lights: { full: 'lights-4k', small: 'lights-2k' }
+  day: 'earth-2k', region: 'region-2k', clouds: 'clouds-2k', lights: 'lights-2k',      // the light version, shown first
+  // the sharp version: each picture is stored in cols × rows pieces of w × h pixels
+  sharp: {
+    computer: { files: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `earth-8k-${n}`), cols: 4, rows: 2, w: 2048, h: 2048 },
+    phone: { files: ['earth-4k'], cols: 4, rows: 2, w: 1024, h: 1024 },
+    region: { files: ['region-4k'], cols: 2, rows: 2, w: 2048, h: 1536 },              // close-ups: the Gulf, India, Malacca
+    clouds: { files: ['clouds-4k'], cols: 4, rows: 2, w: 1024, h: 1024, grey: true },
+    lights: { files: ['lights-4k'], cols: 4, rows: 2, w: 1024, h: 1024, grey: true }
+  }
 };
-const TILE_ORDER = [2, 3, 6, 7, 1, 0, 5, 4];                                // the side facing the visitor first
 const REGION_BOX = [30, -15, 80, 60];                                       // west longitude, south latitude, width, height (degrees)
 
 // One keyframe per step of the Earth story (index.html, #voyage).
@@ -49,7 +51,7 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const EARTH_FS = /* glsl */`
-uniform sampler2D uDay, uReg, uLights, uClouds;
+uniform sampler2D uDay, uSharp, uReg, uLights, uClouds; uniform float uSharpAmt;
 uniform vec3 uSun, uSunL, uFocusDir;
 uniform vec4 uRegBox;
 uniform float uRegAmt, uCloudAmt, uCloudRot, uFocusAmt, uGlint;
@@ -59,7 +61,7 @@ void main(){
   vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
 
   // surface, with the sharper close-up image blended in where it exists
-  vec3 day = texture2D(uDay, uv, -0.5).rgb;
+  vec3 day = mix(texture2D(uDay, uv, -0.5).rgb, texture2D(uSharp, uv, -0.5).rgb, uSharpAmt);
   if (uRegAmt > 0.001) {
     vec2 q = (vec2(vUv.x * 360.0 - 180.0, vUv.y * 180.0 - 90.0) - uRegBox.xy) / uRegBox.zw;
     vec2 e = smoothstep(vec2(0.0), vec2(0.1), q) * smoothstep(vec2(0.0), vec2(0.1), 1.0 - q);
@@ -247,13 +249,11 @@ void main(){
   if (vA < 0.004) discard;
   gl_FragColor = vec4((vec3(1.0) * dot0 + vColor * (rim - dot0) + vColor * ring * 0.9 * (1.0 - rim)) * vA, max(rim, ring * 0.3) * vA);
 }`;
-const COPY_FS = /* glsl */`uniform sampler2D uSrc; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(uSrc, vUv).rgb, 1.0); }`;
-const COPY_VS = /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
 // lines, markers and ships are drawn over the map, with light added where wanted
 const OVER = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 
-function buildEarth(ctx) {
+async function buildEarth(ctx) {
   const { renderer, labels, mobile0, lowPower } = ctx;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.02, 400);
@@ -278,7 +278,7 @@ function buildEarth(ctx) {
   const navy = flat(10, 44, 88, true), black = flat(0, 0, 0, false);
 
   const U = {
-    uDay: { value: navy }, uReg: { value: navy }, uLights: { value: black }, uClouds: { value: black },
+    uDay: { value: navy }, uSharp: { value: navy }, uSharpAmt: { value: 0 }, uReg: { value: navy }, uLights: { value: black }, uClouds: { value: black },
     uRegAmt: { value: 0 }, uRegBox: { value: new THREE.Vector4(...REGION_BOX) },
     uSun: { value: new THREE.Vector3(0.6, 0.3, 0.7).normalize() }, uSunL: { value: new THREE.Vector3(0, 0, 1) },
     uCloudAmt: { value: 0 }, uCloudRot: { value: 0 },
@@ -292,6 +292,8 @@ function buildEarth(ctx) {
   const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.25, 96, 48), new THREE.ShaderMaterial({ uniforms: atmoU, vertexShader: ATMO_VS, fragmentShader: ATMO_FS, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   atmo.renderOrder = 2;
   scene.add(atmo);
+
+  await pause();
 
   // ---- lines: shipping lanes, office links, port links ----
   const uRes = { value: new THREE.Vector2(1, 1) }, uPx = { value: 1 }, uTime = { value: 0 };
@@ -338,6 +340,8 @@ function buildEarth(ctx) {
   const office = lineSet(OFFICES.slice(1).map(o => arcPoints(HQ.lat, HQ.lon, o.lat, o.lon, 0.003, 0.12)), { col: [0.36, 0.95, 0.82], light: [1, 1, 1], speed: 0.4, core: 1.25, half: 11, tail: 60, head: 1, per: 0.01 });
   const portl = lineSet(PORT_LABELS.map(p => arcPoints(HQ.lat, HQ.lon, p.lat, p.lon, 0.0015, 0.22, 56)), { col: [1.0, 0.62, 0.34], light: [1, 1, 1], speed: 0.1, core: 1.1, half: 10, tail: 34, head: 1, per: 0.01 });
 
+  await pause();
+
   // ---- ships on the lanes ----
   const fleet = set => {
     const list = set.info.flatMap(r => Array.from({ length: r.count }, (_, j) => ({ r, j }))), n = list.length;
@@ -369,6 +373,8 @@ function buildEarth(ctx) {
     return { u, step };
   };
   const laneShips = fleet(lanes), globalShips = fleet(globals);
+
+  await pause();
 
   // ---- offices ----
   const beaconGeo = new THREE.CylinderGeometry(0.0009, 0.0042, 0.15, 14, 1, true).translate(0, 0.075, 0);
@@ -407,6 +413,8 @@ function buildEarth(ctx) {
   // major ports worldwide ("any port" chapter)
   const worldU = dots(WORLD_PORTS.map(p => ({ p: llv(p.lat, p.lon, 1.0015), c: ORANGE, s: p.hub ? 27 : 17 })));
 
+  await pause();
+
   // ---- labels ----
   const portLabels = PORT_LABELS.map(p => ({ p: llv(p.lat, p.lon, 1.002), side: p.side, lb: labels.add(p.t, p.s, 'port') }));
   const hqLabel = { p: llv(HQ.lat, HQ.lon, 1.002), lb: labels.add(HQ.name, HQ.sub, 'hq') };
@@ -416,34 +424,42 @@ function buildEarth(ctx) {
 
   // ---- images ----
   const maxAniso = lowPower ? 1 : Math.min(16, renderer.capabilities.getMaxAnisotropy());
-  const loadImage = name => new Promise((done, fail) => {
+  // a picture file holds one picture, or the pieces of a large one
+  const loadPieces = name => new Promise((done, fail) => {
     const file = document.createElement('script');
     file.src = PICTURES + name + '.js';
     file.onerror = () => fail(new Error('could not load ' + name));
     file.onload = () => {
-      const url = SLG.pictures[name];
+      done([].concat(SLG.pictures[name]));
       delete SLG.pictures[name];
       file.remove();
-      decode(url).then(done, fail);
     };
     document.head.appendChild(file);
   });
-  // the browser turns it into a picture in the background, so scrolling never stutters while pictures arrive
-  async function decode(url) {
-    if ('createImageBitmap' in window) {
+  const loadImage = async name => decode((await loadPieces(name))[0]);
+  // unpacked by a background worker, so the page itself never has to wait for a picture
+  const jobs = new Map();
+  let worker = null, job = 0;
+  try {
+    worker = new Worker(URL.createObjectURL(new Blob([`onmessage = async e => {
+      const [id, text] = e.data;
       try {
-        const text = url.slice(url.indexOf(',') + 1);
         let bytes;
         if (Uint8Array.fromBase64) bytes = Uint8Array.fromBase64(text);
-        else {
-          const raw = atob(text);
-          bytes = new Uint8Array(raw.length);
-          for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-        }
-        return await createImageBitmap(new Blob([bytes], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-      } catch (e) { /* older browser: use an ordinary picture below */ }
+        else { const raw = atob(text); bytes = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i); }
+        const img = await createImageBitmap(new Blob([bytes], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+        postMessage([id, img], [img]);
+      } catch (err) { postMessage([id, null]); }
+    };`], { type: 'text/javascript' })));
+    worker.onmessage = e => { const [id, img] = e.data; jobs.get(id)(img); jobs.delete(id); };
+    worker.onerror = () => { worker = null; jobs.forEach(done => done(null)); jobs.clear(); };
+  } catch (e) { worker = null; }
+  async function decode(url) {
+    if (worker) {
+      const img = await new Promise(done => { jobs.set(++job, done); worker.postMessage([job, url.slice(url.indexOf(',') + 1)]); });
+      if (img) return img;
     }
-    const img = new Image();
+    const img = new Image();                                                // no worker, or an older browser
     img.src = url;
     await img.decode();
     return img;
@@ -460,68 +476,90 @@ function buildEarth(ctx) {
     t.needsUpdate = true;
     return t;
   };
-  const nextIdle = () => new Promise(res => ('requestIdleCallback' in window ? requestIdleCallback(res, { timeout: 500 }) : setTimeout(res, 60)));
-  const swap = (slot, t) => { renderer.initTexture(t); const old = slot.value; slot.value = t; if (old !== navy && old !== black) old.dispose(); };
+  // puts a picture on the globe; the copy in ordinary memory is no longer needed after that
+  const swap = (slot, t) => {
+    renderer.initTexture(t);
+    if (t.image && t.image.close) t.image.close();
+    const old = slot.value;
+    slot.value = t;
+    if (old !== navy && old !== black) old.dispose();
+  };
+  const single = { srgb: false, single: true };
+  const setRegion = img => { const t = makeTex(img); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; swap(U.uReg, t); regOn = true; };
+  const setClouds = img => { swap(U.uClouds, makeTex(img, single)); cloudsOn = true; };
+  const setLights = img => swap(U.uLights, makeTex(img, single));
 
-  let ready = false, regOn = false, cloudsOn = false;
-  // small = phone-sized screen; lite = no graphics chip or data saver (keeps the light images only)
-  async function load({ small, lite }, onReady) {
-    let first = null;
-    try { first = makeTex(await loadImage(FILES.first)); swap(U.uDay, first); } catch (e) { console.warn('Earth images could not be loaded; showing a plain globe.', e); }
-    ready = true;
-    onReady && onReady();
-    const size = small || lite ? 'small' : 'full';
-    const region = loadImage(FILES.region[size]).then(async img => {
-      await nextIdle();
-      const t = makeTex(img);
-      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-      swap(U.uReg, t); regOn = true;
-    }).catch(() => {});
-    const single = { srgb: false, single: true };
-    loadImage(FILES.clouds.small).then(async img => { await nextIdle(); swap(U.uClouds, makeTex(img, single)); cloudsOn = true; }).catch(() => {});
-    loadImage(FILES.lights.small).then(async img => { await nextIdle(); swap(U.uLights, makeTex(img, single)); }).catch(() => {});
-    await region;
+  let first = null, opened = false, regOn = false, cloudsOn = false, sharpOn = false;
+  // Before anything is shown: a complete, light version of the globe. On a slow connection the clouds and
+  // the finer region follow a moment later and fade in.
+  async function load() {
+    const get = (name, use) => loadImage(name).then(async img => { await pause(); use(img); }).catch(() => {});
+    const rest = Promise.all([get(FILES.region, setRegion), get(FILES.clouds, setClouds), get(FILES.lights, setLights)]);
+    try { const t = makeTex(await loadImage(FILES.day)); swap(U.uDay, t); first = t; }
+    catch (e) { console.warn('Earth pictures could not be loaded; showing a plain globe.', e); }
+    await Promise.race([rest, wait(1500)]);
+    if (regOn) U.uRegAmt.value = 1;
+    if (cloudsOn) cloudFade = 1;
+  }
+
+  // One large picture, filled on the graphics chip piece by piece while nobody is scrolling, so no step takes long.
+  async function assemble({ files, cols, rows, w, h, grey }) {
+    const gl = renderer.getContext(), T = gl.TEXTURE_2D, chip = gl.createTexture();
+    const use = () => { renderer.state.activeTexture(gl.TEXTURE0); renderer.state.bindTexture(T, chip); };
+    const pieces = (await Promise.all(files.map(loadPieces))).flat();
+    await calm();
+    use();
+    gl.texStorage2D(T, Math.floor(Math.log2(cols * w)) + 1, grey ? gl.R8 : gl.SRGB8_ALPHA8, cols * w, rows * h);
+    gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(T, gl.TEXTURE_WRAP_S, files[0].startsWith('region') ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+    gl.texParameteri(T, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (aniso && maxAniso > 1) gl.texParameterf(T, aniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+    for (let k = 0; k < pieces.length; k++) {
+      const img = await decode(pieces[k]);
+      pieces[k] = null;
+      await calm();
+      use();
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texSubImage2D(T, 0, (k % cols) * w, Math.floor(k / cols) * h, grey ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, img);
+      if (img.close) img.close();
+    }
+    await calm();
+    use();
+    gl.generateMipmap(T);
+    const t = new THREE.Texture();                                          // hand it to three.js as a finished texture
+    Object.assign(renderer.properties.get(t), { __webglTexture: chip, __webglInit: true });
+    return t;
+  }
+  const replace = (slot, t) => { const old = slot.value; slot.value = t; if (old !== navy && old !== black) old.dispose(); };
+
+  // After the opening: the sharp pictures, one after the other.
+  // small = phone-sized screen; lite = no graphics chip or data saver
+  async function sharpen({ small, lite }) {
     if (!first || lite && !lowPower) return;
-    // the sharp globe: tiles are copied into one large image, a tile at a time
-    const big = !small && !lowPower && renderer.capabilities.maxTextureSize >= 8192 && !(navigator.deviceMemory < 4);
-    if (!big) {
-      try { const img = await loadImage(FILES.phone); await nextIdle(); swap(U.uDay, makeTex(img)); } catch (e) { /* keep the first picture */ }
-    } else {
-      const rt = new THREE.WebGLRenderTarget(8192, 4096, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, anisotropy: maxAniso });
-      const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { uSrc: { value: first } }, vertexShader: COPY_VS, fragmentShader: COPY_FS, depthTest: false, depthWrite: false }));
-      const sc = new THREE.Scene(), prev = renderer.getRenderTarget();
-      sc.add(quad);
-      renderer.setRenderTarget(rt);
-      renderer.render(sc, new THREE.Camera());
-      renderer.setRenderTarget(prev);
-      quad.geometry.dispose(); quad.material.dispose();
-      U.uDay.value = rt.texture;
-      first.dispose();
-      for (const k of TILE_ORDER) {
-        try {
-          const img = await loadImage(FILES.tiles[k]);
-          await nextIdle();
-          const t = makeTex(img, { mips: false });
-          renderer.state.activeTexture(renderer.getContext().TEXTURE0);     // three.js r170 can otherwise write into whichever texture was used last
-          renderer.copyTextureToTexture(t, rt.texture, null, new THREE.Vector3((k % 4) * 2048, Math.floor(k / 4) * 2048, 0));
-          t.dispose();
-          if (img.close) img.close();
-        } catch (e) { /* this tile stays at the first picture's sharpness */ }
-      }
+    const S = FILES.sharp, big = !small && !lowPower && renderer.capabilities.maxTextureSize >= 8192 && !(navigator.deviceMemory < 4);
+    const later = async (what, done) => { try { done(await assemble(what)); } catch (e) { /* keep the light one */ } };
+    if (!small && !lite) await later(S.region, t => { replace(U.uReg, t); regOn = true; });
+    await later(big ? S.computer : S.phone, t => { U.uSharp.value = t; sharpOn = true; });
+    if (!small && !lite) {
+      await later(S.clouds, t => { replace(U.uClouds, t); cloudsOn = true; });
+      await later(S.lights, t => replace(U.uLights, t));
     }
-    if (small || lite || lowPower) return;
-    for (const [slot, name] of [[U.uClouds, FILES.clouds.full], [U.uLights, FILES.lights.full]]) {
-      try { const img = await loadImage(name); await nextIdle(); swap(slot, makeTex(img, single)); } catch (e) { /* keep the lighter one */ }
-    }
+    if (worker) worker.terminate();
   }
 
   // ---- per frame ----
-  let sE = 0, spin = 0, intro = 0, revealT = 0, cloudFade = 0;
+  let sE = 0, spin = 0, intro = 0, revealT = 0, cloudFade = 0, placed = false;
   const sun = new THREE.Vector3(), wp = new THREE.Vector3(), toCam = new THREE.Vector3(), nrm = new THREE.Vector3(), qInv = new THREE.Quaternion(), buf = new THREE.Vector2();
 
   function update(dt, time, P, mouse, W, H, mobile, reduce) {
-    if (ready) { intro = Math.min(1, intro + dt / (reduce ? 0.01 : 2.6)); revealT += dt; }
-    const n = EARTH_KEYS.length, target = keyParam(P, n), gap = target - sE;
+    if (opened) { intro = Math.min(1, intro + dt / (reduce ? 0.01 : 3.4)); revealT += dt; }
+    const n = EARTH_KEYS.length, target = keyParam(P, n);
+    if (!placed) { placed = true; sE = target; }                            // a page opened further down starts at the right chapter
+    const gap = target - sE;
     sE += gap * damp(Math.abs(gap) > 1.2 ? 6.5 : 3.8, dt);
     if (Math.abs(target - sE) < 1e-4) sE = target;
     const i = Math.min(Math.floor(sE), n - 2), t = clamp(sE - i, 0, 1);
@@ -529,7 +567,9 @@ function buildEarth(ctx) {
     if (!reduce && sE < 0.04) spin += dt * 1.5;
     let lonA = A.lon;
     if (i === 0) lonA = B.lon + wrap180(A.lon + spin - B.lon);
-    const lon = lerp(lonA, B.lon, t) - (1 - easeOut(intro)) * 40, lat = L('lat');
+    // the opening: the globe turns and comes a little closer, starting and ending gently
+    const away = 1 - intro * intro * intro * (intro * (intro * 6 - 15) + 10);
+    const lon = lerp(lonA, B.lon, t) - away * 24, lat = L('lat');
     const hop = Math.sin(Math.PI * t) * clamp((Math.abs(B.lon - lonA) - 25) / 110, 0, 1);
 
     // camera distance from the wanted on-screen size of the Earth
@@ -537,7 +577,7 @@ function buildEarth(ctx) {
     const rs = mobile ? L('mr') : L('r');
     const tanA = 2 * rs * (minDim / H) * Math.tan(fov / 2);
     let dist = 1 / Math.sin(Math.atan(tanA));
-    dist *= (1 + hop * 0.6) * lerp(1.85, 1, easeOut(intro));
+    dist *= (1 + hop * 0.6) * (1 + away * 0.3);
     camera.position.set(mouse.x * 0.05 * dist, -mouse.y * 0.035 * dist, dist);
     camera.lookAt(0, 0, 0);
     const ox = mobile ? 0 : L('ox'), oy = mobile ? L('moy') : -0.012;
@@ -555,6 +595,7 @@ function buildEarth(ctx) {
     if (cloudsOn) cloudFade = Math.min(1, cloudFade + dt / 1.6);
     U.uCloudAmt.value = L('clouds') * cloudFade;
     if (regOn) U.uRegAmt.value = Math.min(1, U.uRegAmt.value + dt / 0.9);
+    if (sharpOn) U.uSharpAmt.value = Math.min(1, U.uSharpAmt.value + dt / 1.2);        // the sharp globe fades in over the light one
 
     const pr = renderer.getPixelRatio();
     renderer.getDrawingBufferSize(buf);
@@ -651,7 +692,7 @@ function buildEarth(ctx) {
     }
   }
 
-  return { scene, camera, update, load, labels: allLabels, get ready() { return ready; } };
+  return { scene, camera, update, load, sharpen, open() { opened = true; }, labels: allLabels };
 }
 
 Object.assign(SLG, { buildEarth });
