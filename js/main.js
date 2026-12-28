@@ -19,7 +19,7 @@ const CONTACT = {
 const WEB3FORMS_KEY = '';
 
 // the other script files are added once the page is on screen, so the text never waits for the 3D
-const FOLDER = document.currentScript.src.replace(/[^/]*$/, '');
+const FOLDER = document.currentScript.src.replace(/[^/]*$/, ''), VERSION = '?' + (document.currentScript.src.split('?')[1] || '');
 const SLG = window.SLG = {};
 const loadScript = file => new Promise((done, fail) => {
   const s = document.createElement('script');
@@ -485,7 +485,7 @@ initForms();
 async function init3D() {
   if (!canvas) return;
   try {
-    await Promise.all(['lib/three.min.js', 'places.js', 'shared.js', 'earth.js', 'ship.js', 'scene.js'].map(loadScript));
+    await Promise.all(['lib/three.min.js', ...['places.js', 'shared.js', 'earth.js', 'ship.js', 'scene.js'].map(f => f + VERSION)].map(loadScript));
     scene = await SLG.createScene({ canvas, labelsHost, onReady: () => root.classList.add('scene-ready') });
     scene.resize(canvas.clientWidth, canvas.clientHeight, mobile);
   } catch (err) {
