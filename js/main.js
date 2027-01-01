@@ -512,7 +512,7 @@ function shipSoon(y, dt) {
   const gap = y < shipStory.top ? shipStory.top - vh - y : Math.max(0, y - shipStory.bottom), speed = y < shipStory.top ? pace : -pace;
   return gap < vh * 2.5 || speed > 40 && gap / speed < 3.5;
 }
-const shade = $('.shade');
+const shade = $('.shade'), earthStart = $('.earth-start');
 const ui = { solid: null, p: -1, inStory: null, wa: null, canvasOn: null };
 let last = performance.now();
 function loop(now) {
@@ -557,6 +557,8 @@ function loop(now) {
   if (mobile && active && active === shipStory) dark *= Math.min(1, 0.2 + Math.max(0, shipStory.P - 0.15) * 3.2);
   dark = Math.round(dark * 40) / 40;
   if (shade && dark !== ui.dark) { shade.style.opacity = dark; ui.dark = dark; }
+  const startOn = y < vh * 0.8;                     // the still picture of the Earth belongs to the first screen only
+  if (earthStart && startOn !== ui.startOn) { earthStart.style.display = startOn ? '' : 'none'; ui.startOn = startOn; }
   const canvasOn = !!active;
   if (canvasOn !== ui.canvasOn) { root.classList.toggle('scene-off', !canvasOn); ui.canvasOn = canvasOn; }
   const formInView = y + vh > formTop + 120 && y < formBot - 120;   // the form has its own WhatsApp button

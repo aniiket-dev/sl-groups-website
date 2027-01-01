@@ -24,10 +24,15 @@
 
 <link rel="preload" as="font" type="font/woff2" href="fonts/montserrat.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/dm-sans.woff2" crossorigin>
-<!-- After changing the website, raise the number after "?v=" here and at the bottom of the page, so browsers fetch the new files. -->
-<link rel="stylesheet" href="css/style.css?v=4">
+<!-- After changing the website, raise the number after every "?v=" on this page, so browsers fetch the new files. -->
+<link rel="stylesheet" href="css/style.css?v=5">
 <link rel="preload" as="script" href="js/lib/three.min.js">
 <link rel="preload" as="script" href="js/earth-images/earth-2k.js">
+<link rel="preload" as="script" href="js/places.js?v=5">
+<link rel="preload" as="script" href="js/shared.js?v=5">
+<link rel="preload" as="script" href="js/earth.js?v=5">
+<link rel="preload" as="script" href="js/ship.js?v=5">
+<link rel="preload" as="script" href="js/scene.js?v=5">
 
 <script type="application/ld+json">
 {
@@ -56,6 +61,7 @@
 <a class="skip" href="#quote">Skip to content</a>
 
 <div class="scene-fallback" aria-hidden="true"></div>
+<img class="earth-start" src="images/earth-start.webp" alt="" width="720" height="720" fetchpriority="high">
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="shade" aria-hidden="true"></div>
 <div class="labels" id="labels" aria-hidden="true"></div>
@@ -868,6 +874,6 @@
 
 <a class="wa-float" href="https://wa.me/919175580802" target="_blank" rel="noopener" aria-label="WhatsApp the ops desk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.3-4A8 8 0 1 1 20 11.5z"/><path d="M9 10h6M9 13.5h4"/></svg><span>WhatsApp</span></a>
 
-<script src="js/main.js?v=4" defer></script>
+<script src="js/main.js?v=5" defer></script>
 </body>
 </html>

@@ -497,7 +497,7 @@ async function buildEarth(ctx) {
     const rest = Promise.all([get(FILES.region, setRegion), get(FILES.clouds, setClouds), get(FILES.lights, setLights)]);
     try { const t = makeTex(await loadImage(FILES.day)); swap(U.uDay, t); first = t; }
     catch (e) { console.warn('Earth pictures could not be loaded; showing a plain globe.', e); }
-    await Promise.race([rest, wait(1500)]);
+    await Promise.race([rest, wait(120)]);                                  // the Earth shows at once; what is still on its way fades in
     if (regOn) U.uRegAmt.value = 1;
     if (cloudsOn) cloudFade = 1;
   }

@@ -111,9 +111,17 @@ html.lenis, html.lenis body { height: auto; }
 #scene {
   position: fixed; left: 0; top: 0; z-index: 0; display: block;
   width: 100%; height: 100vh; height: 100lvh;
-  opacity: 0; transition: opacity 1.4s ease;
+  opacity: 0; transition: opacity .8s ease;
 }
 .scene-ready #scene { opacity: 1; }
+/* a still picture of the Earth, shown until the 3D one is ready. Same place and size as the first 3D frame (see EARTH_KEYS in js/earth.js) */
+.earth-start {
+  position: fixed; z-index: 0; left: 71.5%; top: 51.2vh; top: 51.2lvh; width: 88vmin; height: 88vmin; max-width: none; transform: translate(-50%, -50%); pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 84%, transparent); mask-image: radial-gradient(closest-side, #000 84%, transparent); animation: estart .5s ease;
+}
+@keyframes estart { from { opacity: 0; } }
+.scene-ready .earth-start { visibility: hidden; transition: visibility 0s 1s; }
+.no-webgl .earth-start { display: none; }
 .scene-off #scene, .scene-off .labels { visibility: hidden; }
 .no-webgl #scene { display: none; }
 .no-webgl .scene-fallback::after {
@@ -833,6 +841,7 @@ details.pgrp .pills { padding: 2px 14px 16px; }
   .step-short { min-height: 92svh; }
   .step-last { min-height: 125svh; }
   .story-ship .step-last { padding-top: 58svh; }
+  .earth-start { left: 50%; top: 30vh; top: 30lvh; width: 115.6vmin; height: 115.6vmin; }
   .s-card, .s-card.mini, .step-hero .s-card {
     width: 100%; padding: 20px 18px 18px; border-radius: 20px; text-shadow: none;
     background: linear-gradient(180deg, rgba(5, 12, 22, .6), rgba(5, 12, 22, .92));
